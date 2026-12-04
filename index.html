@@ -83,22 +83,28 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
     }
 
+    /* Logo Rozeti ve İkonu */
     .brand-badge {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, rgba(245, 194, 43, 0.18), rgba(255, 59, 78, 0.18));
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(245, 194, 43, 0.2), rgba(255, 59, 78, 0.2));
+      border: 1px solid rgba(255, 255, 255, 0.18);
       display: grid;
       place-items: center;
-      font-family: 'Chakra Petch', sans-serif;
-      font-weight: 700;
-      font-size: 1.05rem;
-      letter-spacing: 0.5px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .brand-badge svg {
+      width: 28px;
+      height: 28px;
+      fill: #ffffff;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
     }
 
     .brand-text {
@@ -110,6 +116,26 @@
 
     .brand-text span {
       color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .online-counter {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(245, 194, 43, 0.08);
+      border: 1px solid rgba(245, 194, 43, 0.2);
+      font-size: 0.78rem;
+      color: var(--pitch-gold);
+      font-family: 'Chakra Petch', sans-serif;
       font-weight: 600;
     }
 
@@ -149,7 +175,7 @@
     .hero {
       text-align: center;
       max-width: 640px;
-      margin: 0 auto 40px;
+      margin: 0 auto 32px;
     }
 
     .hero h1 {
@@ -165,6 +191,33 @@
       color: var(--text-muted);
       font-size: 1rem;
       line-height: 1.6;
+    }
+
+    /* Kategori Filtre Butonları */
+    .filter-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 32px;
+    }
+
+    .filter-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 8px 18px;
+      border-radius: 10px;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn.active, .filter-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-main);
+      border-color: rgba(255, 255, 255, 0.2);
     }
 
     .games-grid {
@@ -460,12 +513,24 @@
 
   <header>
     <div class="brand">
-      <div class="brand-badge">M</div>
+      <!-- Logon buraya entegre edildi -->
+      <div class="brand-badge">
+        <svg viewBox="0 0 512 512">
+          <path d="M256 48C160 48 96 112 96 176c0 40 24 75 60 92-16 32-36 72-52 116-8 22-16 48-24 76 64-16 112-32 156-52 20 8 45 12 70 12s50-4 70-12c44 20 92 36 156 52-8-28-16-54-24-76-16-44-36-84-52-116 36-17 60-52 60-92 0-64-64-128-160-128zm0 40c72 0 120 48 120 88 0 28-16 56-44 68l-16 8-8 16c-12 24-28 52-40 76l-12 24-12-24c-12-24-28-52-40-76l-8-16-16-8c-28-12-44-40-44-68 0-40 48-88 120-88z"/>
+        </svg>
+      </div>
       <div class="brand-text">MENCİLİS2834 <span>// HUB</span></div>
     </div>
-    <div class="status-pill">
-      <span class="status-dot"></span>
-      2 Oyun Aktif
+    
+    <div class="header-right">
+      <div class="online-counter">
+        <span class="status-dot" style="width: 6px; height: 6px;"></span>
+        <span>Online</span>
+      </div>
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        2 Aktif
+      </div>
     </div>
   </header>
 
@@ -474,6 +539,13 @@
       <h1>Oyun Merkezine Hoş Geldin</h1>
       <p>Oynamak istediğin oyunu seç, doğrudan sunucuya bağlan ve maçına başla.</p>
     </section>
+
+    <!-- Filtre Sekmeleri -->
+    <div class="filter-tabs">
+      <button class="filter-btn active">Tüm Oyunlar</button>
+      <button class="filter-btn">Futbol</button>
+      <button class="filter-btn">Taktiksel</button>
+    </div>
 
     <section class="games-grid" aria-label="Oyunlar">
       <!-- 1. Oyun: 2D Futbol (Gece Maçı) -->
@@ -495,7 +567,7 @@
 
           <h2 class="game-title">Gece Maçı (2D Futbol)</h2>
           <p class="game-desc">
-            Takma adını yaz, forma numaranı ve desenini seç; ister botlara karşı antrenman yap ister oda kurup sahaya çık[cite: 1, 2].
+            Takma adını yaz, forma numaranı ve desenini seç; ister botlara karşı antrenman yap ister oda kurup sahaya çık.
           </p>
         </div>
 
@@ -522,7 +594,7 @@
 
           <h2 class="game-title">BalonRount</h2>
           <p class="game-desc">
-            Ajanını seç, çevrimdışı pratik modunda ısın ya da 5 haneli oda koduyla arkadaşlarınla kapışmaya başla[cite: 3].
+            Ajanını seç, çevrimdışı pratik modunda ısın ya da 5 haneli oda koduyla arkadaşlarınla kapışmaya başla.
           </p>
         </div>
 
