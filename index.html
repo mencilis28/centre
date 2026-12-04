@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MENCİLİS2834 — Oyun Merkezi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void: #06090f;
+      --bg-card: rgba(13, 19, 30, 0.82);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --text-main: #f3f6fb;
+      --text-muted: #93a1b5;
+
+      /* Gece Maçı (Sarı / Çim) */
+      --pitch-gold: #f5c22b;
+      --pitch-gold-glow: rgba(245, 194, 43, 0.28);
+      --pitch-green: #2d7a46;
+
+      /* BalonRount (Kızıl / Taktiksel) */
+      --balon-red: #ff3b4e;
+      --balon-red-glow: rgba(255, 59, 78, 0.30);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-void);
+      color: var(--text-main);
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    /* Arka plan ambiyans ışıkları */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 22% 35%, rgba(245, 194, 43, 0.09), transparent 45%),
+        radial-gradient(circle at 78% 65%, rgba(255, 59, 78, 0.10), transparent 45%),
+        linear-gradient(180deg, #070b12 0%, #05070c 100%);
+    }
+
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse at center, black 35%, transparent 80%);
+    }
+
+    header {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 24px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(245, 194, 43, 0.18), rgba(255, 59, 78, 0.18));
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: grid;
+      place-items: center;
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.5px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand-text {
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: 1.4px;
+    }
+
+    .brand-text span {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #2fd675;
+      box-shadow: 0 0 10px #2fd675;
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 24px 48px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .hero {
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto 40px;
+    }
+
+    .hero h1 {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: clamp(2rem, 4.5vw, 3.1rem);
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      line-height: 1.12;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px;
+    }
+
+    .game-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-decoration: none;
+      color: inherit;
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      padding: 26px;
+      overflow: hidden;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.28s ease,
+                  box-shadow 0.28s ease;
+    }
+
+    .game-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    /* Gece Maçı Kart Stili */
+    .game-card--soccer::before {
+      background: radial-gradient(circle at top right, rgba(245, 194, 43, 0.16), transparent 62%);
+    }
+
+    .game-card--soccer:hover {
+      transform: translateY(-6px);
+      border-color: rgba(245, 194, 43, 0.55);
+      box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.75), 0 0 28px var(--pitch-gold-glow);
+    }
+
+    .game-card--soccer:hover::before {
+      opacity: 1;
+    }
+
+    /* BalonRount Kart Stili */
+    .game-card--balon::before {
+      background: radial-gradient(circle at top right, rgba(255, 59, 78, 0.16), transparent 62%);
+    }
+
+    .game-card--balon:hover {
+      transform: translateY(-6px);
+      border-color: rgba(255, 59, 78, 0.58);
+      box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.75), 0 0 28px var(--balon-red-glow);
+    }
+
+    .game-card--balon:hover::before {
+      opacity: 1;
+    }
+
+    /* Kart içi görsel sahne */
+    .card-preview {
+      position: relative;
+      height: 185px;
+      border-radius: 15px;
+      margin-bottom: 22px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 2D Futbol sahne çizimi */
+    .preview-soccer {
+      background: linear-gradient(180deg, #1b4d2e 0%, #143b23 100%);
+    }
+
+    .pitch-lines {
+      position: relative;
+      width: 82%;
+      height: 76%;
+      border: 2px solid rgba(255, 255, 255, 0.42);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pitch-lines::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: rgba(255, 255, 255, 0.35);
+      transform: translateX(-50%);
+    }
+
+    .pitch-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.42);
+      display: grid;
+      place-items: center;
+      z-index: 1;
+    }
+
+    .ball-icon {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.75);
+    }
+
+    .jersey-pill {
+      position: absolute;
+      left: 18%;
+      top: 26%;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--pitch-gold);
+      color: #111622;
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: grid;
+      place-items: center;
+      border: 2px solid #fff;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    /* BalonRount taktiksel sahne çizimi */
+    .preview-balon {
+      background:
+        linear-gradient(135deg, rgba(255, 59, 78, 0.14), transparent 55%),
+        repeating-linear-gradient(
+          -45deg,
+          rgba(255, 255, 255, 0.025) 0px,
+          rgba(255, 255, 255, 0.025) 8px,
+          transparent 8px,
+          transparent 16px
+        ),
+        #0c121d;
+    }
+
+    .balon-emblem {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+    }
+
+    .balon-tag {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1.9rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: #ffffff;
+    }
+
+    .balon-tag span {
+      color: var(--balon-red);
+      text-shadow: 0 0 18px var(--balon-red-glow);
+    }
+
+    .balon-sub {
+      margin-top: 6px;
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #b5c2d4;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .mode-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+
+    .badge--soccer {
+      background: rgba(245, 194, 43, 0.14);
+      color: var(--pitch-gold);
+      border: 1px solid rgba(245, 194, 43, 0.3);
+    }
+
+    .badge--balon {
+      background: rgba(255, 59, 78, 0.15);
+      color: #ff6b79;
+      border: 1px solid rgba(255, 59, 78, 0.32);
+    }
+
+    .domain-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-family: monospace;
+    }
+
+    .game-title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .game-desc {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      line-height: 1.55;
+      margin-bottom: 24px;
+    }
+
+    .play-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 12px;
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn--soccer {
+      background: var(--pitch-gold);
+      color: #111622;
+      box-shadow: 0 8px 24px rgba(245, 194, 43, 0.22);
+    }
+
+    .game-card--soccer:hover .play-btn {
+      filter: brightness(1.06);
+      transform: scale(1.01);
+    }
+
+    .btn--balon {
+      background: var(--balon-red);
+      color: #ffffff;
+      clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+      box-shadow: 0 8px 24px rgba(255, 59, 78, 0.26);
+    }
+
+    .game-card--balon:hover .play-btn {
+      filter: brightness(1.08);
+      transform: scale(1.01);
+    }
+
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 18px 24px 28px;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+
+    @media (max-width: 820px) {
+      .games-grid {
+        grid-template-columns: 1fr;
+        max-width: 520px;
+        margin: 0 auto;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg"></div>
+  <div class="grid-overlay"></div>
+
+  <header>
+    <div class="brand">
+      <div class="brand-badge">M</div>
+      <div class="brand-text">MENCİLİS2834 <span>// HUB</span></div>
+    </div>
+    <div class="status-pill">
+      <span class="status-dot"></span>
+      2 Oyun Aktif
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Oyun Merkezine Hoş Geldin</h1>
+      <p>Oynamak istediğin oyunu seç, doğrudan sunucuya bağlan ve maçına başla.</p>
+    </section>
+
+    <section class="games-grid" aria-label="Oyunlar">
+      <!-- 1. Oyun: 2D Futbol (Gece Maçı) -->
+      <a class="game-card game-card--soccer" href="https://oyun.mencilis2834.fun" rel="noopener">
+        <div>
+          <div class="card-preview preview-soccer">
+            <div class="pitch-lines">
+              <div class="jersey-pill">10</div>
+              <div class="pitch-circle">
+                <div class="ball-icon"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-top">
+            <span class="mode-badge badge--soccer">2D Futbol • Gece Maçı</span>
+            <span class="domain-hint">oyun.mencilis2834.fun</span>
+          </div>
+
+          <h2 class="game-title">Gece Maçı (2D Futbol)</h2>
+          <p class="game-desc">
+            Takma adını yaz, forma numaranı ve desenini seç; ister botlara karşı antrenman yap ister oda kurup sahaya çık[cite: 1, 2].
+          </p>
+        </div>
+
+        <div class="play-btn btn--soccer">
+          <span>Oyuna Git</span>
+          <span aria-hidden="true">→</span>
+        </div>
+      </a>
+
+      <!-- 2. Oyun: BalonRount -->
+      <a class="game-card game-card--balon" href="https://balonrount.mencilis2834.fun" rel="noopener">
+        <div>
+          <div class="card-preview preview-balon">
+            <div class="balon-emblem">
+              <div class="balon-tag">BALON<span>ROUNT</span></div>
+              <div class="balon-sub">Taktiksel Arena</div>
+            </div>
+          </div>
+
+          <div class="card-top">
+            <span class="mode-badge badge--balon">Taktiksel • Oda &amp; Pratik</span>
+            <span class="domain-hint">balonrount.mencilis2834.fun</span>
+          </div>
+
+          <h2 class="game-title">BalonRount</h2>
+          <p class="game-desc">
+            Ajanını seç, çevrimdışı pratik modunda ısın ya da 5 haneli oda koduyla arkadaşlarınla kapışmaya başla[cite: 3].
+          </p>
+        </div>
+
+        <div class="play-btn btn--balon">
+          <span>Oyuna Git</span>
+          <span aria-hidden="true">→</span>
+        </div>
+      </a>
+    </section>
+  </main>
+
+  <footer>
+    mencilis2834.fun — Oyun Merkezi
+  </footer>
+</body>
+</html>
