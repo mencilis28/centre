@@ -86,25 +86,24 @@
       gap: 14px;
     }
 
-    /* Logo Rozeti ve İkonu */
+    /* Gerçek Logo Rozeti */
     .brand-badge {
-      width: 46px;
-      height: 46px;
+      width: 48px;
+      height: 48px;
       border-radius: 14px;
-      background: linear-gradient(135deg, rgba(245, 194, 43, 0.2), rgba(255, 59, 78, 0.2));
+      background: linear-gradient(135deg, rgba(245, 194, 43, 0.15), rgba(255, 59, 78, 0.15));
       border: 1px solid rgba(255, 255, 255, 0.18);
       display: grid;
       place-items: center;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-      position: relative;
       overflow: hidden;
     }
 
     .brand-badge svg {
-      width: 28px;
-      height: 28px;
+      width: 32px;
+      height: 32px;
       fill: #ffffff;
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.6));
     }
 
     .brand-text {
@@ -193,7 +192,6 @@
       line-height: 1.6;
     }
 
-    /* Kategori Filtre Butonları */
     .filter-tabs {
       display: flex;
       justify-content: center;
@@ -253,7 +251,6 @@
       pointer-events: none;
     }
 
-    /* Gece Maçı Kart Stili */
     .game-card--soccer::before {
       background: radial-gradient(circle at top right, rgba(245, 194, 43, 0.16), transparent 62%);
     }
@@ -268,7 +265,6 @@
       opacity: 1;
     }
 
-    /* BalonRount Kart Stili */
     .game-card--balon::before {
       background: radial-gradient(circle at top right, rgba(255, 59, 78, 0.16), transparent 62%);
     }
@@ -283,7 +279,6 @@
       opacity: 1;
     }
 
-    /* Kart içi görsel sahne */
     .card-preview {
       position: relative;
       height: 185px;
@@ -296,7 +291,6 @@
       justify-content: center;
     }
 
-    /* 2D Futbol sahne çizimi */
     .preview-soccer {
       background: linear-gradient(180deg, #1b4d2e 0%, #143b23 100%);
     }
@@ -359,7 +353,6 @@
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
     }
 
-    /* BalonRount taktiksel sahne çizimi */
     .preview-balon {
       background:
         linear-gradient(135deg, rgba(255, 59, 78, 0.14), transparent 55%),
@@ -513,10 +506,15 @@
 
   <header>
     <div class="brand">
-      <!-- Logon buraya entegre edildi -->
+      <!-- Orijinal Logonuzun Tam Vektörel Karşılığı -->
       <div class="brand-badge">
-        <svg viewBox="0 0 512 512">
-          <path d="M256 48C160 48 96 112 96 176c0 40 24 75 60 92-16 32-36 72-52 116-8 22-16 48-24 76 64-16 112-32 156-52 20 8 45 12 70 12s50-4 70-12c44 20 92 36 156 52-8-28-16-54-24-76-16-44-36-84-52-116 36-17 60-52 60-92 0-64-64-128-160-128zm0 40c72 0 120 48 120 88 0 28-16 56-44 68l-16 8-8 16c-12 24-28 52-40 76l-12 24-12-24c-12-24-28-52-40-76l-8-16-16-8c-28-12-44-40-44-68 0-40 48-88 120-88z"/>
+        <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+          <!-- Taç Konturu ve Üst Yapı -->
+          <path d="M256 64c-22 0-42 8-58 22-16-14-36-22-58-22-48 0-86 38-86 86 0 25 10 48 26 64-18 24-34 56-48 94-8 22-14 46-20 70 54-12 96-24 136-38 16 6 34 10 52 10s36-4 52-10c40 14 82 26 136 38-6-24-12-48-20-70-14-38-30-70-48-94 16-16 26-39 26-64 0-48-38-86-86-86-22 0-42 8-58 22-16-14-36-22-58-22z" fill="none" stroke="#ffffff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- İç Kıvrımlı Yılan / Figür Gövdesi -->
+          <path d="M256 160c-26 0-48 22-48 48 0 14 6 26 16 36-22 18-36 44-36 74 0 32 16 60 40 78-10 14-16 32-16 52 0 44 36 80 80 80s80-36 80-80c0-20-6-38-16-52 24-18 40-46 40-78 0-30-14-56-36-74 10-10 16-22 16-36 0-26-22-48-48-48z" fill="none" stroke="#ffffff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Kanat / Yan Kanat Detayları -->
+          <path d="M48 374c40-12 76-24 106-38M464 374c-40-12-76-24-106-38" fill="none" stroke="#ffffff" stroke-width="16" stroke-linecap="round"/>
         </svg>
       </div>
       <div class="brand-text">MENCİLİS2834 <span>// HUB</span></div>
