@@ -9,32 +9,32 @@
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-void: #06090f;
-      --bg-card: rgba(13, 19, 30, 0.84);
-      --border-subtle: rgba(255, 255, 255, 0.08);
+      --bg-void: #020305;
+      --bg-card: rgba(8, 10, 15, 0.90);
+      --border-subtle: rgba(255, 255, 255, 0.06);
       --text-main: #f3f6fb;
-      --text-muted: #93a1b5;
+      --text-muted: #8491a6;
 
       /* 1. Gece Maçı */
       --pitch-gold: #f5c22b;
-      --pitch-gold-glow: rgba(245, 194, 43, 0.28);
+      --pitch-gold-glow: rgba(245, 194, 43, 0.22);
 
       /* 2. BalonRount */
       --balon-red: #ff3b4e;
-      --balon-red-glow: rgba(255, 59, 78, 0.30);
+      --balon-red-glow: rgba(255, 59, 78, 0.24);
 
       /* 3. 9-A ÖZEL */
       --makara-purple: #a855f7;
-      --makara-purple-glow: rgba(168, 85, 247, 0.30);
+      --makara-purple-glow: rgba(168, 85, 247, 0.24);
 
       /* 4. Kor Bekçisi RPG */
       --rpg-ember: #f97316;
-      --rpg-ember-glow: rgba(249, 115, 22, 0.30);
+      --rpg-ember-glow: rgba(249, 115, 22, 0.24);
 
       /* 5. Pixel Siege */
       --pixel-mint: #34d399;
       --pixel-gold: #fbbf24;
-      --pixel-glow: rgba(52, 211, 153, 0.28);
+      --pixel-glow: rgba(52, 211, 153, 0.22);
     }
 
     * {
@@ -63,9 +63,9 @@
     .hero-gif-banner {
       position: relative;
       width: 100%;
-      height: 300px;
+      height: 280px;
       overflow: hidden;
-      background-color: #000;
+      background-color: #000000;
       z-index: 1;
     }
 
@@ -81,22 +81,23 @@
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(to bottom, transparent 55%, var(--bg-void) 100%);
+      background: linear-gradient(to bottom, transparent 48%, var(--bg-void) 100%);
       pointer-events: none;
     }
 
+    /* Çok koyu ambiyans */
     .ambient-bg {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
       background:
-        radial-gradient(circle at 18% 35%, rgba(245, 194, 43, 0.08), transparent 42%),
-        radial-gradient(circle at 82% 35%, rgba(255, 59, 78, 0.09), transparent 42%),
-        radial-gradient(circle at 20% 68%, rgba(168, 85, 247, 0.09), transparent 42%),
-        radial-gradient(circle at 80% 68%, rgba(249, 115, 22, 0.09), transparent 42%),
-        radial-gradient(circle at 50% 92%, rgba(52, 211, 153, 0.09), transparent 45%),
-        linear-gradient(180deg, #070b12 0%, #05070c 100%);
+        radial-gradient(circle at 20% 35%, rgba(245, 194, 43, 0.03), transparent 45%),
+        radial-gradient(circle at 80% 35%, rgba(255, 59, 78, 0.035), transparent 45%),
+        radial-gradient(circle at 22% 70%, rgba(168, 85, 247, 0.035), transparent 45%),
+        radial-gradient(circle at 78% 70%, rgba(249, 115, 22, 0.035), transparent 45%),
+        radial-gradient(circle at 50% 92%, rgba(52, 211, 153, 0.03), transparent 48%),
+        linear-gradient(180deg, #020305 0%, #010203 100%);
     }
 
     .grid-overlay {
@@ -105,10 +106,10 @@
       z-index: 0;
       pointer-events: none;
       background-image:
-        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+        linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
       background-size: 48px 48px;
-      mask-image: radial-gradient(ellipse at center, black 35%, transparent 85%);
+      mask-image: radial-gradient(ellipse at center, black 30%, transparent 82%);
     }
 
     header {
@@ -129,10 +130,10 @@
       display: flex;
       align-items: center;
       gap: 14px;
-      background: rgba(6, 9, 15, 0.72);
+      background: rgba(4, 6, 10, 0.85);
       padding: 8px 16px;
       border-radius: 16px;
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(10px);
       border: 1px solid var(--border-subtle);
     }
 
@@ -164,14 +165,14 @@
       font-weight: 600;
       padding: 8px 16px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      background: rgba(6, 9, 15, 0.72);
-      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: rgba(4, 6, 10, 0.85);
+      backdrop-filter: blur(10px);
       transition: color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
     }
 
     .nav-link:hover {
-      border-color: rgba(255, 255, 255, 0.35);
+      border-color: rgba(255, 255, 255, 0.28);
       transform: translateY(-1px);
     }
 
@@ -181,11 +182,11 @@
       gap: 8px;
       padding: 8px 16px;
       border-radius: 999px;
-      background: rgba(6, 9, 15, 0.72);
+      background: rgba(4, 6, 10, 0.85);
       border: 1px solid var(--border-subtle);
       font-size: 0.82rem;
       color: var(--text-muted);
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(10px);
     }
 
     .status-dot {
@@ -277,47 +278,47 @@
 
     /* 1. Gece Maçı */
     .game-card--soccer::before {
-      background: radial-gradient(circle at top right, rgba(245, 194, 43, 0.16), transparent 62%);
+      background: radial-gradient(circle at top right, rgba(245, 194, 43, 0.12), transparent 62%);
     }
     .game-card--soccer:hover {
-      border-color: rgba(245, 194, 43, 0.55);
-      box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.75), 0 0 28px var(--pitch-gold-glow);
+      border-color: rgba(245, 194, 43, 0.50);
+      box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.9), 0 0 24px var(--pitch-gold-glow);
     }
 
     /* 2. BalonRount */
     .game-card--balon::before {
-      background: radial-gradient(circle at top right, rgba(255, 59, 78, 0.16), transparent 62%);
+      background: radial-gradient(circle at top right, rgba(255, 59, 78, 0.12), transparent 62%);
     }
     .game-card--balon:hover {
-      border-color: rgba(255, 59, 78, 0.58);
-      box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.75), 0 0 28px var(--balon-red-glow);
+      border-color: rgba(255, 59, 78, 0.52);
+      box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.9), 0 0 24px var(--balon-red-glow);
     }
 
     /* 3. 9-A ÖZEL */
     .game-card--makara::before {
-      background: radial-gradient(circle at top right, rgba(168, 85, 247, 0.17), transparent 62%);
+      background: radial-gradient(circle at top right, rgba(168, 85, 247, 0.13), transparent 62%);
     }
     .game-card--makara:hover {
-      border-color: rgba(168, 85, 247, 0.58);
-      box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.75), 0 0 28px var(--makara-purple-glow);
+      border-color: rgba(168, 85, 247, 0.52);
+      box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.9), 0 0 24px var(--makara-purple-glow);
     }
 
     /* 4. Kor Bekçisi RPG */
     .game-card--rpg::before {
-      background: radial-gradient(circle at top right, rgba(249, 115, 22, 0.18), transparent 62%);
+      background: radial-gradient(circle at top right, rgba(249, 115, 22, 0.14), transparent 62%);
     }
     .game-card--rpg:hover {
-      border-color: rgba(249, 115, 22, 0.58);
-      box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.75), 0 0 28px var(--rpg-ember-glow);
+      border-color: rgba(249, 115, 22, 0.52);
+      box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.9), 0 0 24px var(--rpg-ember-glow);
     }
 
     /* 5. Pixel Siege */
     .game-card--pixel::before {
-      background: radial-gradient(circle at top right, rgba(52, 211, 153, 0.17), transparent 62%);
+      background: radial-gradient(circle at top right, rgba(52, 211, 153, 0.13), transparent 62%);
     }
     .game-card--pixel:hover {
-      border-color: rgba(52, 211, 153, 0.58);
-      box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.75), 0 0 28px var(--pixel-glow);
+      border-color: rgba(52, 211, 153, 0.52);
+      box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.9), 0 0 24px var(--pixel-glow);
     }
 
     .card-preview {
@@ -326,7 +327,7 @@
       border-radius: 15px;
       margin-bottom: 20px;
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.06);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -334,14 +335,14 @@
 
     /* Sahne 1: 2D Futbol */
     .preview-soccer {
-      background: linear-gradient(180deg, #1b4d2e 0%, #143b23 100%);
+      background: linear-gradient(180deg, #133821 0%, #0d2717 100%);
     }
 
     .pitch-lines {
       position: relative;
       width: 82%;
       height: 76%;
-      border: 2px solid rgba(255, 255, 255, 0.42);
+      border: 2px solid rgba(255, 255, 255, 0.36);
       border-radius: 6px;
       display: flex;
       align-items: center;
@@ -355,7 +356,7 @@
       top: 0;
       bottom: 0;
       width: 2px;
-      background: rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.30);
       transform: translateX(-50%);
     }
 
@@ -363,7 +364,7 @@
       width: 50px;
       height: 50px;
       border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.42);
+      border: 2px solid rgba(255, 255, 255, 0.36);
       display: grid;
       place-items: center;
       z-index: 1;
@@ -385,28 +386,28 @@
       height: 32px;
       border-radius: 50%;
       background: var(--pitch-gold);
-      color: #111622;
+      color: #0b0e14;
       font-family: 'Chakra Petch', sans-serif;
       font-weight: 700;
       font-size: 0.88rem;
       display: grid;
       place-items: center;
       border: 2px solid #fff;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
     }
 
     /* Sahne 2: BalonRount */
     .preview-balon {
       background:
-        linear-gradient(135deg, rgba(255, 59, 78, 0.14), transparent 55%),
+        linear-gradient(135deg, rgba(255, 59, 78, 0.11), transparent 55%),
         repeating-linear-gradient(
           -45deg,
-          rgba(255, 255, 255, 0.025) 0px,
-          rgba(255, 255, 255, 0.025) 8px,
+          rgba(255, 255, 255, 0.02) 0px,
+          rgba(255, 255, 255, 0.02) 8px,
           transparent 8px,
           transparent 16px
         ),
-        #0c121d;
+        #070a10;
     }
 
     .balon-emblem {
@@ -433,14 +434,14 @@
       font-size: 0.74rem;
       letter-spacing: 2px;
       text-transform: uppercase;
-      color: #b5c2d4;
+      color: #9ba8bc;
     }
 
     /* Sahne 3: 9-A ÖZEL */
     .preview-makara {
       background:
-        radial-gradient(circle at 50% 45%, rgba(168, 85, 247, 0.25), transparent 68%),
-        linear-gradient(135deg, #170e29 0%, #0d1220 100%);
+        radial-gradient(circle at 50% 45%, rgba(168, 85, 247, 0.20), transparent 68%),
+        linear-gradient(135deg, #10091c 0%, #070a11 100%);
     }
 
     .makara-box {
@@ -449,8 +450,8 @@
       text-align: center;
       padding: 14px 24px;
       border-radius: 14px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(192, 132, 252, 0.35);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(192, 132, 252, 0.30);
     }
 
     .makara-class {
@@ -473,8 +474,8 @@
     /* Sahne 4: Kor Bekçisi RPG */
     .preview-rpg {
       background:
-        radial-gradient(circle at 58% 45%, rgba(251, 146, 60, 0.28), transparent 58%),
-        linear-gradient(145deg, #2b180c 0%, #161114 100%);
+        radial-gradient(circle at 58% 45%, rgba(251, 146, 60, 0.22), transparent 58%),
+        linear-gradient(145deg, #1c0f07 0%, #0b080a 100%);
     }
 
     .ember-core {
@@ -491,7 +492,7 @@
       height: 44px;
       border-radius: 50%;
       background: radial-gradient(circle, #fffbeb 0%, #fb923c 48%, #c2410c 100%);
-      box-shadow: 0 0 26px rgba(249, 115, 22, 0.75), 0 0 48px rgba(234, 88, 12, 0.4);
+      box-shadow: 0 0 26px rgba(249, 115, 22, 0.70), 0 0 48px rgba(234, 88, 12, 0.35);
     }
 
     .rpg-label {
@@ -512,10 +513,10 @@
 
     /* Sahne 5: Pixel Siege */
     .preview-pixel {
-      background-color: #13111c;
+      background-color: #09080e;
       background-image:
-        linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
       background-size: 22px 22px;
     }
 
@@ -524,9 +525,9 @@
       z-index: 1;
       text-align: center;
       padding: 14px 28px;
-      background: rgba(19, 17, 28, 0.88);
+      background: rgba(9, 8, 14, 0.92);
       border: 2px solid var(--pixel-mint);
-      box-shadow: 0 0 22px rgba(52, 211, 153, 0.25);
+      box-shadow: 0 0 22px rgba(52, 211, 153, 0.22);
     }
 
     .pixel-title {
@@ -566,33 +567,33 @@
     }
 
     .badge--soccer {
-      background: rgba(245, 194, 43, 0.14);
+      background: rgba(245, 194, 43, 0.12);
       color: var(--pitch-gold);
-      border: 1px solid rgba(245, 194, 43, 0.3);
+      border: 1px solid rgba(245, 194, 43, 0.26);
     }
 
     .badge--balon {
-      background: rgba(255, 59, 78, 0.15);
+      background: rgba(255, 59, 78, 0.13);
       color: #ff6b79;
-      border: 1px solid rgba(255, 59, 78, 0.32);
+      border: 1px solid rgba(255, 59, 78, 0.28);
     }
 
     .badge--makara {
-      background: rgba(168, 85, 247, 0.16);
+      background: rgba(168, 85, 247, 0.14);
       color: #d8b4fe;
-      border: 1px solid rgba(168, 85, 247, 0.35);
+      border: 1px solid rgba(168, 85, 247, 0.30);
     }
 
     .badge--rpg {
-      background: rgba(249, 115, 22, 0.16);
+      background: rgba(249, 115, 22, 0.14);
       color: #fdba74;
-      border: 1px solid rgba(249, 115, 22, 0.35);
+      border: 1px solid rgba(249, 115, 22, 0.30);
     }
 
     .badge--pixel {
-      background: rgba(52, 211, 153, 0.15);
+      background: rgba(52, 211, 153, 0.13);
       color: #6ee7b7;
-      border: 1px solid rgba(52, 211, 153, 0.35);
+      border: 1px solid rgba(52, 211, 153, 0.30);
     }
 
     .domain-hint {
@@ -633,33 +634,33 @@
 
     .btn--soccer {
       background: var(--pitch-gold);
-      color: #111622;
-      box-shadow: 0 8px 24px rgba(245, 194, 43, 0.22);
+      color: #0b0e14;
+      box-shadow: 0 8px 24px rgba(245, 194, 43, 0.18);
     }
 
     .btn--balon {
       background: var(--balon-red);
       color: #ffffff;
       clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
-      box-shadow: 0 8px 24px rgba(255, 59, 78, 0.26);
+      box-shadow: 0 8px 24px rgba(255, 59, 78, 0.22);
     }
 
     .btn--makara {
       background: linear-gradient(90deg, #9333ea, #c026d3);
       color: #ffffff;
-      box-shadow: 0 8px 24px rgba(168, 85, 247, 0.26);
+      box-shadow: 0 8px 24px rgba(168, 85, 247, 0.22);
     }
 
     .btn--rpg {
       background: linear-gradient(90deg, #ea580c, #f97316);
       color: #ffffff;
-      box-shadow: 0 8px 24px rgba(249, 115, 22, 0.28);
+      box-shadow: 0 8px 24px rgba(249, 115, 22, 0.24);
     }
 
     .btn--pixel {
       background: linear-gradient(90deg, #10b981, #34d399);
-      color: #06130e;
-      box-shadow: 0 8px 24px rgba(52, 211, 153, 0.28);
+      color: #040c09;
+      box-shadow: 0 8px 24px rgba(52, 211, 153, 0.24);
     }
 
     .game-card:hover .play-btn {
@@ -672,7 +673,7 @@
       margin-top: 52px;
       padding: 28px;
       border-radius: 22px;
-      background: rgba(13, 19, 30, 0.72);
+      background: rgba(8, 10, 15, 0.85);
       backdrop-filter: blur(14px);
       border: 1px solid var(--border-subtle);
       display: flex;
@@ -710,8 +711,8 @@
       gap: 10px;
       padding: 11px 18px;
       border-radius: 12px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       color: var(--text-main);
       text-decoration: none;
       font-size: 0.9rem;
@@ -720,8 +721,8 @@
     }
 
     .mail-pill:hover {
-      background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(52, 211, 153, 0.45);
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(52, 211, 153, 0.42);
       transform: translateY(-2px);
     }
 
@@ -735,7 +736,7 @@
       position: relative;
       z-index: 2;
       border-top: 1px solid var(--border-subtle);
-      background: rgba(5, 7, 12, 0.85);
+      background: #020305;
       padding: 22px 24px;
     }
 
@@ -836,7 +837,7 @@
 
           <h2 class="game-title">Gece Maçı (2D Futbol)</h2>
           <p class="game-desc">
-            Takma adını yaz, forma numaranı ve desenini seç; ister botlara karşı antrenman yap ister oda kurup sahaya çık[cite: 1, 2].
+            Takma adını yaz, forma numaranı ve desenini seç; ister botlara karşı antrenman yap ister oda kurup sahaya çık.
           </p>
         </div>
 
@@ -863,7 +864,7 @@
 
           <h2 class="game-title">BalonRount</h2>
           <p class="game-desc">
-            Ajanını seç, çevrimdışı pratik modunda ısın ya da 5 haneli oda koduyla arkadaşlarınla kapışmaya başla[cite: 3].
+            Ajanını seç, çevrimdışı pratik modunda ısın ya da 5 haneli oda koduyla arkadaşlarınla kapışmaya başla.
           </p>
         </div>
 
@@ -918,7 +919,7 @@
 
           <h2 class="game-title">Kor Bekçisi</h2>
           <p class="game-desc">
-            Sönmüş ocakları yeniden yak, dehlizlerde ilerle ve derinlikteki Kül Kralı'nı devirmek için yola çık[cite: 4].
+            Sönmüş ocakları yeniden yak, dehlizlerde ilerle ve derinlikteki Kül Kralı'nı devirmek için yola çık.
           </p>
         </div>
 
@@ -945,7 +946,7 @@
 
           <h2 class="game-title">Pixel Siege</h2>
           <p class="game-desc">
-            Zorluk seviyeni seç, dalga dalga gelen düşmanlara karşı hayatta kal, sandıkları aç ve sıralamada zirveye oyna[cite: 5].
+            Zorluk seviyeni seç, dalga dalga gelen düşmanlara karşı hayatta kal, sandıkları aç ve sıralamada zirveye oyna.
           </p>
         </div>
 
