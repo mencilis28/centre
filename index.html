@@ -3,26 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MENCİLİS2834 — Oyun Merkezi</title>
+  <title>MENCİLİS HUB</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-void: #06090f;
-      --bg-card: rgba(13, 19, 30, 0.82);
+      --bg-card: rgba(13, 19, 30, 0.84);
       --border-subtle: rgba(255, 255, 255, 0.08);
       --text-main: #f3f6fb;
       --text-muted: #93a1b5;
 
-      /* Gece Maçı (Sarı / Çim) */
+      /* 1. Gece Maçı (Sarı / Çim) */
       --pitch-gold: #f5c22b;
       --pitch-gold-glow: rgba(245, 194, 43, 0.28);
-      --pitch-green: #2d7a46;
 
-      /* BalonRount (Kızıl / Taktiksel) */
+      /* 2. BalonRount (Kızıl / Taktiksel) */
       --balon-red: #ff3b4e;
       --balon-red-glow: rgba(255, 59, 78, 0.30);
+
+      /* 3. 9-A ÖZEL (Mor / Makara) */
+      --makara-purple: #a855f7;
+      --makara-purple-glow: rgba(168, 85, 247, 0.30);
+
+      /* 4. Kor Bekçisi RPG (Kor / Kehribar) */
+      --rpg-ember: #f97316;
+      --rpg-ember-glow: rgba(249, 115, 22, 0.30);
     }
 
     * {
@@ -43,15 +50,16 @@
       position: relative;
     }
 
-    /* Arka plan ambiyans ışıkları */
     .ambient-bg {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
       background:
-        radial-gradient(circle at 22% 35%, rgba(245, 194, 43, 0.09), transparent 45%),
-        radial-gradient(circle at 78% 65%, rgba(255, 59, 78, 0.10), transparent 45%),
+        radial-gradient(circle at 18% 25%, rgba(245, 194, 43, 0.08), transparent 42%),
+        radial-gradient(circle at 82% 25%, rgba(255, 59, 78, 0.09), transparent 42%),
+        radial-gradient(circle at 20% 78%, rgba(168, 85, 247, 0.09), transparent 42%),
+        radial-gradient(circle at 80% 78%, rgba(249, 115, 22, 0.10), transparent 42%),
         linear-gradient(180deg, #070b12 0%, #05070c 100%);
     }
 
@@ -64,13 +72,13 @@
         linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
         linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
       background-size: 48px 48px;
-      mask-image: radial-gradient(ellipse at center, black 35%, transparent 80%);
+      mask-image: radial-gradient(ellipse at center, black 35%, transparent 82%);
     }
 
     header {
       position: relative;
       z-index: 1;
-      max-width: 1120px;
+      max-width: 1160px;
       width: 100%;
       margin: 0 auto;
       padding: 28px 24px 12px;
@@ -83,60 +91,28 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
 
-    /* Orijinal logonun yerleştirildiği rozet */
     .brand-badge {
-      width: 64px;
-      height: 64px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, rgba(245, 194, 43, 0.15), rgba(255, 59, 78, 0.15));
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(245, 194, 43, 0.2), rgba(249, 115, 22, 0.2));
+      border: 1px solid rgba(255, 255, 255, 0.14);
       display: grid;
       place-items: center;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-      overflow: hidden;
-      padding: 6px;
-    }
-
-    .brand-badge img {
-      width: 140%;
-      height: 140%;
-      object-fit: contain;
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     }
 
     .brand-text {
       font-family: 'Chakra Petch', sans-serif;
       font-weight: 700;
-      font-size: 1.15rem;
-      letter-spacing: 1.4px;
-    }
-
-    .brand-text span {
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .online-counter {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 12px;
-      border-radius: 999px;
-      background: rgba(245, 194, 43, 0.08);
-      border: 1px solid rgba(245, 194, 43, 0.2);
-      font-size: 0.78rem;
-      color: var(--pitch-gold);
-      font-family: 'Chakra Petch', sans-serif;
-      font-weight: 600;
+      font-size: 1.2rem;
+      letter-spacing: 1.5px;
     }
 
     .status-pill {
@@ -162,10 +138,10 @@
     main {
       position: relative;
       z-index: 1;
-      max-width: 1120px;
+      max-width: 1160px;
       width: 100%;
       margin: 0 auto;
-      padding: 24px 24px 48px;
+      padding: 20px 24px 48px;
       flex: 1;
       display: flex;
       flex-direction: column;
@@ -174,15 +150,15 @@
 
     .hero {
       text-align: center;
-      max-width: 640px;
-      margin: 0 auto 32px;
+      max-width: 660px;
+      margin: 0 auto 38px;
     }
 
     .hero h1 {
       font-family: 'Chakra Petch', sans-serif;
-      font-size: clamp(2rem, 4.5vw, 3.1rem);
+      font-size: clamp(2.1rem, 4.5vw, 3.15rem);
       font-weight: 700;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.8px;
       line-height: 1.12;
       margin-bottom: 12px;
     }
@@ -193,36 +169,10 @@
       line-height: 1.6;
     }
 
-    .filter-tabs {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      margin-bottom: 32px;
-    }
-
-    .filter-btn {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-muted);
-      padding: 8px 18px;
-      border-radius: 10px;
-      font-family: 'Chakra Petch', sans-serif;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .filter-btn.active, .filter-btn:hover {
-      background: rgba(255, 255, 255, 0.1);
-      color: var(--text-main);
-      border-color: rgba(255, 255, 255, 0.2);
-    }
-
     .games-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 28px;
+      gap: 26px;
     }
 
     .game-card {
@@ -236,7 +186,7 @@
       backdrop-filter: blur(16px);
       border: 1px solid var(--border-subtle);
       border-radius: 22px;
-      padding: 26px;
+      padding: 24px;
       overflow: hidden;
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
                   border-color 0.28s ease,
@@ -252,39 +202,55 @@
       pointer-events: none;
     }
 
+    .game-card:hover {
+      transform: translateY(-6px);
+    }
+
+    .game-card:hover::before {
+      opacity: 1;
+    }
+
+    /* 1. Gece Maçı */
     .game-card--soccer::before {
       background: radial-gradient(circle at top right, rgba(245, 194, 43, 0.16), transparent 62%);
     }
-
     .game-card--soccer:hover {
-      transform: translateY(-6px);
       border-color: rgba(245, 194, 43, 0.55);
       box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.75), 0 0 28px var(--pitch-gold-glow);
     }
 
-    .game-card--soccer:hover::before {
-      opacity: 1;
-    }
-
+    /* 2. BalonRount */
     .game-card--balon::before {
       background: radial-gradient(circle at top right, rgba(255, 59, 78, 0.16), transparent 62%);
     }
-
     .game-card--balon:hover {
-      transform: translateY(-6px);
       border-color: rgba(255, 59, 78, 0.58);
       box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.75), 0 0 28px var(--balon-red-glow);
     }
 
-    .game-card--balon:hover::before {
-      opacity: 1;
+    /* 3. 9-A ÖZEL */
+    .game-card--makara::before {
+      background: radial-gradient(circle at top right, rgba(168, 85, 247, 0.17), transparent 62%);
+    }
+    .game-card--makara:hover {
+      border-color: rgba(168, 85, 247, 0.58);
+      box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.75), 0 0 28px var(--makara-purple-glow);
+    }
+
+    /* 4. Kor Bekçisi RPG */
+    .game-card--rpg::before {
+      background: radial-gradient(circle at top right, rgba(249, 115, 22, 0.18), transparent 62%);
+    }
+    .game-card--rpg:hover {
+      border-color: rgba(249, 115, 22, 0.58);
+      box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.75), 0 0 28px var(--rpg-ember-glow);
     }
 
     .card-preview {
       position: relative;
-      height: 185px;
+      height: 168px;
       border-radius: 15px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
       overflow: hidden;
       border: 1px solid rgba(255, 255, 255, 0.08);
       display: flex;
@@ -292,6 +258,7 @@
       justify-content: center;
     }
 
+    /* Sahne 1: 2D Futbol */
     .preview-soccer {
       background: linear-gradient(180deg, #1b4d2e 0%, #143b23 100%);
     }
@@ -319,8 +286,8 @@
     }
 
     .pitch-circle {
-      width: 54px;
-      height: 54px;
+      width: 50px;
+      height: 50px;
       border-radius: 50%;
       border: 2px solid rgba(255, 255, 255, 0.42);
       display: grid;
@@ -329,8 +296,8 @@
     }
 
     .ball-icon {
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       border-radius: 50%;
       background: #ffffff;
       box-shadow: 0 0 14px rgba(255, 255, 255, 0.75);
@@ -340,20 +307,21 @@
       position: absolute;
       left: 18%;
       top: 26%;
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       background: var(--pitch-gold);
       color: #111622;
       font-family: 'Chakra Petch', sans-serif;
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       display: grid;
       place-items: center;
       border: 2px solid #fff;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
     }
 
+    /* Sahne 2: BalonRount */
     .preview-balon {
       background:
         linear-gradient(135deg, rgba(255, 59, 78, 0.14), transparent 55%),
@@ -375,7 +343,7 @@
 
     .balon-tag {
       font-family: 'Chakra Petch', sans-serif;
-      font-size: 1.9rem;
+      font-size: 1.8rem;
       font-weight: 700;
       letter-spacing: 3px;
       color: #ffffff;
@@ -388,22 +356,97 @@
 
     .balon-sub {
       margin-top: 6px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       letter-spacing: 2px;
       text-transform: uppercase;
       color: #b5c2d4;
+    }
+
+    /* Sahne 3: 9-A ÖZEL */
+    .preview-makara {
+      background:
+        radial-gradient(circle at 50% 45%, rgba(168, 85, 247, 0.25), transparent 68%),
+        linear-gradient(135deg, #170e29 0%, #0d1220 100%);
+    }
+
+    .makara-box {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 14px 24px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+    }
+
+    .makara-class {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #e9d5ff;
+      text-shadow: 0 0 18px rgba(168, 85, 247, 0.45);
+    }
+
+    .makara-sub {
+      margin-top: 4px;
+      font-size: 0.75rem;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: #c4b5fd;
+    }
+
+    /* Sahne 4: Kor Bekçisi RPG */
+    .preview-rpg {
+      background:
+        radial-gradient(circle at 58% 45%, rgba(251, 146, 60, 0.28), transparent 58%),
+        linear-gradient(145deg, #2b180c 0%, #161114 100%);
+    }
+
+    .ember-core {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ember-orb {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fffbeb 0%, #fb923c 48%, #c2410c 100%);
+      box-shadow: 0 0 26px rgba(249, 115, 22, 0.75), 0 0 48px rgba(234, 88, 12, 0.4);
+    }
+
+    .rpg-label {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #ffedd5;
+      text-transform: uppercase;
+    }
+
+    .rpg-sub {
+      font-size: 0.72rem;
+      letter-spacing: 1.5px;
+      color: #fdba74;
+      text-transform: uppercase;
     }
 
     .card-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       margin-bottom: 10px;
+      flex-wrap: wrap;
     }
 
     .mode-badge {
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 700;
       letter-spacing: 0.8px;
       text-transform: uppercase;
@@ -423,24 +466,36 @@
       border: 1px solid rgba(255, 59, 78, 0.32);
     }
 
+    .badge--makara {
+      background: rgba(168, 85, 247, 0.16);
+      color: #d8b4fe;
+      border: 1px solid rgba(168, 85, 247, 0.35);
+    }
+
+    .badge--rpg {
+      background: rgba(249, 115, 22, 0.16);
+      color: #fdba74;
+      border: 1px solid rgba(249, 115, 22, 0.35);
+    }
+
     .domain-hint {
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       color: var(--text-muted);
       font-family: monospace;
     }
 
     .game-title {
       font-family: 'Chakra Petch', sans-serif;
-      font-size: 1.65rem;
+      font-size: 1.58rem;
       font-weight: 700;
       margin-bottom: 8px;
     }
 
     .game-desc {
       color: var(--text-muted);
-      font-size: 0.94rem;
+      font-size: 0.92rem;
       line-height: 1.55;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
 
     .play-btn {
@@ -449,11 +504,11 @@
       justify-content: center;
       gap: 10px;
       width: 100%;
-      padding: 14px 20px;
+      padding: 13px 20px;
       border-radius: 12px;
       font-family: 'Chakra Petch', sans-serif;
       font-weight: 700;
-      font-size: 1rem;
+      font-size: 0.98rem;
       letter-spacing: 0.8px;
       text-transform: uppercase;
       transition: transform 0.2s ease, filter 0.2s ease;
@@ -465,11 +520,6 @@
       box-shadow: 0 8px 24px rgba(245, 194, 43, 0.22);
     }
 
-    .game-card--soccer:hover .play-btn {
-      filter: brightness(1.06);
-      transform: scale(1.01);
-    }
-
     .btn--balon {
       background: var(--balon-red);
       color: #ffffff;
@@ -477,8 +527,20 @@
       box-shadow: 0 8px 24px rgba(255, 59, 78, 0.26);
     }
 
-    .game-card--balon:hover .play-btn {
-      filter: brightness(1.08);
+    .btn--makara {
+      background: linear-gradient(90deg, #9333ea, #c026d3);
+      color: #ffffff;
+      box-shadow: 0 8px 24px rgba(168, 85, 247, 0.26);
+    }
+
+    .btn--rpg {
+      background: linear-gradient(90deg, #ea580c, #f97316);
+      color: #ffffff;
+      box-shadow: 0 8px 24px rgba(249, 115, 22, 0.28);
+    }
+
+    .game-card:hover .play-btn {
+      filter: brightness(1.07);
       transform: scale(1.01);
     }
 
@@ -507,38 +569,23 @@
 
   <header>
     <div class="brand">
-      <div class="brand-badge">
-        <!-- Logonuzun dosya adı (Örn: logo.png) -->
-        <img src="logo.png" alt="MENCİLİS2834 Logo" />
-      </div>
-      <div class="brand-text">MENCİLİS2834 <span>// HUB</span></div>
+      <div class="brand-badge">M</div>
+      <div class="brand-text">MENCİLİS HUB</div>
     </div>
-    
-    <div class="header-right">
-      <div class="online-counter">
-        <span class="status-dot" style="width: 6px; height: 6px;"></span>
-        <span>Online</span>
-      </div>
-      <div class="status-pill">
-        <span class="status-dot"></span>
-        2 Aktif
-      </div>
+    <div class="status-pill">
+      <span class="status-dot"></span>
+      4 Oyun Aktif
     </div>
   </header>
 
   <main>
     <section class="hero">
-      <h1>Oyun Merkezine Hoş Geldin</h1>
-      <p>Oynamak istediğin oyunu seç, doğrudan sunucuya bağlan ve maçına başla.</p>
+      <h1>MENCİLİS HUB</h1>
+      <p>Oynamak istediğin oyunu seç, ilgili sunucuya doğrudan bağlan ve maceraya başla.</p>
     </section>
 
-    <div class="filter-tabs">
-      <button class="filter-btn active">Tüm Oyunlar</button>
-      <button class="filter-btn">Futbol</button>
-      <button class="filter-btn">Taktiksel</button>
-    </div>
-
     <section class="games-grid" aria-label="Oyunlar">
+      <!-- 1. Gece Maçı (2D Futbol) -->
       <a class="game-card game-card--soccer" href="https://oyun.mencilis2834.fun" rel="noopener">
         <div>
           <div class="card-preview preview-soccer">
@@ -557,7 +604,7 @@
 
           <h2 class="game-title">Gece Maçı (2D Futbol)</h2>
           <p class="game-desc">
-            Takma adını yaz, forma numaranı ve desenini seç; ister botlara karşı antrenman yap ister oda kurup sahaya çık.
+            Takma adını yaz, forma numaranı ve desenini seç; ister botlara karşı antrenman yap ister oda kurup sahaya çık[cite: 1, 2].
           </p>
         </div>
 
@@ -567,6 +614,7 @@
         </div>
       </a>
 
+      <!-- 2. BalonRount -->
       <a class="game-card game-card--balon" href="https://balonrount.mencilis2834.fun" rel="noopener">
         <div>
           <div class="card-preview preview-balon">
@@ -583,7 +631,7 @@
 
           <h2 class="game-title">BalonRount</h2>
           <p class="game-desc">
-            Ajanını seç, çevrimdışı pratik modunda ısın ya da 5 haneli oda koduyla arkadaşlarınla kapışmaya başla.
+            Ajanını seç, çevrimdışı pratik modunda ısın ya da 5 haneli oda koduyla arkadaşlarınla kapışmaya başla[cite: 3].
           </p>
         </div>
 
@@ -592,11 +640,66 @@
           <span aria-hidden="true">→</span>
         </div>
       </a>
+
+      <!-- 3. 9-A ÖZEL -->
+      <a class="game-card game-card--makara" href="https://makara.mencilis2834.fun" rel="noopener">
+        <div>
+          <div class="card-preview preview-makara">
+            <div class="makara-box">
+              <div class="makara-class">9-A ÖZEL</div>
+              <div class="makara-sub">Sınıf &amp; Makara Alanı</div>
+            </div>
+          </div>
+
+          <div class="card-top">
+            <span class="mode-badge badge--makara">Özel Bölüm • Makara</span>
+            <span class="domain-hint">makara.mencilis2834.fun</span>
+          </div>
+
+          <h2 class="game-title">9-A ÖZEL</h2>
+          <p class="game-desc">
+            9-A'ya özel hazırlanan içerik ve makara bölümüne tek tıkla geç.
+          </p>
+        </div>
+
+        <div class="play-btn btn--makara">
+          <span>Bölüme Git</span>
+          <span aria-hidden="true">→</span>
+        </div>
+      </a>
+
+      <!-- 4. Kor Bekçisi RPG -->
+      <a class="game-card game-card--rpg" href="https://rpg.mencilis2834.fun" rel="noopener">
+        <div>
+          <div class="card-preview preview-rpg">
+            <div class="ember-core">
+              <div class="ember-orb"></div>
+              <div class="rpg-label">Kor Bekçisi</div>
+              <div class="rpg-sub">Dipkale'nin Külleri</div>
+            </div>
+          </div>
+
+          <div class="card-top">
+            <span class="mode-badge badge--rpg">Aksiyon RPG • Tek Oyunculu</span>
+            <span class="domain-hint">rpg.mencilis2834.fun</span>
+          </div>
+
+          <h2 class="game-title">Kor Bekçisi</h2>
+          <p class="game-desc">
+            Sönmüş ocakları yeniden yak, dehlizlerde ilerle ve derinlikteki Kül Kralı'nı devirmek için yola çık[cite: 4].
+          </p>
+        </div>
+
+        <div class="play-btn btn--rpg">
+          <span>RPG'ye Git</span>
+          <span aria-hidden="true">→</span>
+        </div>
+      </a>
     </section>
   </main>
 
   <footer>
-    mencilis2834.fun — Oyun Merkezi
+    MENCİLİS HUB — mencilis2834.fun
   </footer>
 </body>
 </html>
