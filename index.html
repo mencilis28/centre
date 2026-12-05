@@ -102,27 +102,21 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
     }
 
-    .brand-badge {
-      width: 42px;
-      height: 42px;
+    .brand-logo {
+      width: 58px;
+      height: 58px;
+      object-fit: contain;
       border-radius: 12px;
-      background: linear-gradient(135deg, rgba(245, 194, 43, 0.2), rgba(52, 211, 153, 0.2));
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      display: grid;
-      place-items: center;
-      font-family: 'Chakra Petch', sans-serif;
-      font-weight: 700;
-      font-size: 1.1rem;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      display: block;
     }
 
     .brand-text {
       font-family: 'Chakra Petch', sans-serif;
       font-weight: 700;
-      font-size: 1.2rem;
+      font-size: 1.25rem;
       letter-spacing: 1.5px;
     }
 
@@ -241,7 +235,6 @@
       opacity: 1;
     }
 
-    /* 5. Kart (Pixel Siege) tek kalınca ortalı ve geniş dursun */
     .game-card--wide {
       grid-column: 1 / -1;
       max-width: 760px;
@@ -759,7 +752,7 @@
 
   <header>
     <div class="brand">
-      <div class="brand-badge">M</div>
+      <img src="logo.png" alt="MENCİLİS HUB Logo" class="brand-logo" />
       <div class="brand-text">MENCİLİS HUB</div>
     </div>
     <div class="header-actions">
@@ -846,7 +839,7 @@
 
           <div class="card-top">
             <span class="mode-badge badge--makara">Özel Bölüm • Makara</span>
-            <span class="domain-hint">makara.mencilis2834.fun</span>
+            <span class="domain-hint">makara.zekisim.fun</span>
           </div>
 
           <h2 class="game-title">9-A ÖZEL</h2>
@@ -889,62 +882,4 @@
         </div>
       </a>
 
-      <!-- 5. Pixel Siege -->
-      <a class="game-card game-card--pixel game-card--wide" href="https://pixelsiege.mencilis2834.fun" rel="noopener">
-        <div>
-          <div class="card-preview preview-pixel">
-            <div class="pixel-emblem">
-              <div class="pixel-title">PIXEL SIEGE</div>
-              <div class="pixel-sub">Wave Survivor</div>
-            </div>
-          </div>
-
-          <div class="card-top">
-            <span class="mode-badge badge--pixel">Wave Survivor • Retro Aksiyon</span>
-            <span class="domain-hint">pixelsiege.mencilis2834.fun</span>
-          </div>
-
-          <h2 class="game-title">Pixel Siege</h2>
-          <p class="game-desc">
-            Zorluk seviyeni seç, dalga dalga gelen düşmanlara karşı hayatta kal, sandıkları aç ve sıralamada zirveye oyna[cite: 5].
-          </p>
-        </div>
-
-        <div class="play-btn btn--pixel">
-          <span>Oyuna Git</span>
-          <span aria-hidden="true">→</span>
-        </div>
-      </a>
-    </section>
-
-    <!-- İletişim / Contact Us -->
-    <section id="iletisim" class="contact-section" aria-label="İletişim">
-      <h2 class="contact-title">İletişim &amp; Contact Us</h2>
-      <p class="contact-desc">
-        Öneri, hata bildirimi veya iş birliği için aşağıdaki e-posta adreslerinden bize doğrudan ulaşabilirsin.
-      </p>
-      <div class="mail-list">
-        <a class="mail-pill" href="mailto:yasinefekahraman564@gmail.com">
-          <span class="mail-icon">✉</span>
-          <span>yasinefekahraman564@gmail.com</span>
-        </a>
-        <a class="mail-pill" href="mailto:selim61yavuz61@gmail.com">
-          <span class="mail-icon">✉</span>
-          <span>selim61yavuz61@gmail.com</span>
-        </a>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div class="footer-inner">
-      <div>© 2026 MENCİLİS HUB (mencilis2834.fun). Tüm hakları saklıdır.</div>
-      <div class="footer-links">
-        <span>Gizlilik Politikası</span>
-        <span>•</span>
-        <span>Kullanım Koşulları</span>
-      </div>
-    </div>
-  </footer>
-</body>
-</html>
+      <!-- 5.
