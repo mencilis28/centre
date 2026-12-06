@@ -44,6 +44,16 @@
       --chair-amber: #f5a524;
       --chair-crimson: #ef4444;
       --chair-glow: rgba(245, 165, 36, 0.26);
+
+      /* 8. Dünya Savaşı: Nükleer Fetih */
+      --nuke-blue: #60a5fa;
+      --nuke-warn: #fbbf24;
+      --nuke-glow: rgba(96, 165, 250, 0.25);
+
+      /* 9. Kaos Atölyesi */
+      --chaos-yellow: #f2c230;
+      --chaos-red: #c8432f;
+      --chaos-glow: rgba(242, 194, 48, 0.26);
     }
 
     * {
@@ -104,7 +114,8 @@
         radial-gradient(circle at 80% 35%, rgba(255, 59, 78, 0.035), transparent 45%),
         radial-gradient(circle at 22% 70%, rgba(168, 85, 247, 0.035), transparent 45%),
         radial-gradient(circle at 78% 70%, rgba(249, 115, 22, 0.035), transparent 45%),
-        radial-gradient(circle at 50% 92%, rgba(245, 165, 36, 0.035), transparent 48%),
+        radial-gradient(circle at 25% 92%, rgba(96, 165, 250, 0.035), transparent 48%),
+        radial-gradient(circle at 75% 92%, rgba(242, 194, 48, 0.035), transparent 48%),
         linear-gradient(180deg, #020305 0%, #010203 100%);
     }
 
@@ -277,14 +288,6 @@
       opacity: 1;
     }
 
-    /* 7. Kart (Oyuncu Koltuğu) tek kalınca ortalı ve geniş dursun */
-    .game-card--wide {
-      grid-column: 1 / -1;
-      max-width: 760px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
     /* 1. Gece Maçı */
     .game-card--soccer::before {
       background: radial-gradient(circle at top right, rgba(245, 194, 43, 0.12), transparent 62%);
@@ -346,6 +349,24 @@
     .game-card--chair:hover {
       border-color: rgba(245, 165, 36, 0.58);
       box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.9), 0 0 26px var(--chair-glow);
+    }
+
+    /* 8. Dünya Savaşı: Nükleer Fetih */
+    .game-card--nuke::before {
+      background: radial-gradient(circle at top right, rgba(96, 165, 250, 0.15), transparent 62%);
+    }
+    .game-card--nuke:hover {
+      border-color: rgba(96, 165, 250, 0.56);
+      box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.9), 0 0 24px var(--nuke-glow);
+    }
+
+    /* 9. Kaos Atölyesi */
+    .game-card--chaos::before {
+      background: radial-gradient(circle at top right, rgba(242, 194, 48, 0.16), transparent 62%);
+    }
+    .game-card--chaos:hover {
+      border-color: rgba(242, 194, 48, 0.58);
+      box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.9), 0 0 25px var(--chaos-glow);
     }
 
     .card-preview {
@@ -638,7 +659,7 @@
       text-transform: uppercase;
     }
 
-    /* Sahne 7: Oyuncu Koltuğu (3D FPS Simülasyonu) */
+    /* Sahne 7: Oyuncu Koltuğu */
     .preview-chair {
       background:
         radial-gradient(circle at 50% 35%, rgba(245, 165, 36, 0.22), transparent 62%),
@@ -666,9 +687,9 @@
 
     .chair-title {
       font-family: 'Chakra Petch', sans-serif;
-      font-size: 1.68rem;
+      font-size: 1.62rem;
       font-weight: 700;
-      letter-spacing: 1.8px;
+      letter-spacing: 1.5px;
       background: linear-gradient(90deg, #f5a524, #ef4444);
       -webkit-background-clip: text;
       background-clip: text;
@@ -677,9 +698,92 @@
 
     .chair-sub {
       margin-top: 4px;
-      font-size: 0.73rem;
-      letter-spacing: 1.6px;
+      font-size: 0.72rem;
+      letter-spacing: 1.5px;
       color: #fcd34d;
+      text-transform: uppercase;
+    }
+
+    /* Sahne 8: Dünya Savaşı: Nükleer Fetih */
+    .preview-nuke {
+      background:
+        radial-gradient(circle at 50% 45%, rgba(96, 165, 250, 0.20), transparent 66%),
+        linear-gradient(160deg, #0e2a52 0%, #091324 100%);
+    }
+
+    .nuke-radar {
+      position: absolute;
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      border: 1px solid rgba(147, 197, 253, 0.28);
+      box-shadow: inset 0 0 20px rgba(96, 165, 250, 0.14);
+    }
+
+    .nuke-emblem {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 12px 22px;
+      border-radius: 14px;
+      background: rgba(10, 20, 38, 0.84);
+      border: 1px solid rgba(147, 197, 253, 0.35);
+    }
+
+    .nuke-title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1.42rem;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      color: #eff6ff;
+    }
+
+    .nuke-sub {
+      margin-top: 4px;
+      font-size: 0.72rem;
+      letter-spacing: 1.5px;
+      color: #fbbf24;
+      text-transform: uppercase;
+    }
+
+    /* Sahne 9: Kaos Atölyesi */
+    .preview-chaos {
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(242, 194, 48, 0.06) 0px,
+          rgba(242, 194, 48, 0.06) 10px,
+          rgba(20, 22, 26, 0.5) 10px,
+          rgba(20, 22, 26, 0.5) 20px
+        ),
+        linear-gradient(160deg, #1d1a14 0%, #111317 100%);
+    }
+
+    .chaos-emblem {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 12px 24px;
+      background: #d8d4cb;
+      color: #22252a;
+      border: 2px solid #22252a;
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.75);
+    }
+
+    .chaos-title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1.52rem;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+
+    .chaos-sub {
+      margin-top: 3px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      color: #991b1b;
       text-transform: uppercase;
     }
 
@@ -741,6 +845,18 @@
       background: rgba(245, 165, 36, 0.15);
       color: #fcd34d;
       border: 1px solid rgba(245, 165, 36, 0.34);
+    }
+
+    .badge--nuke {
+      background: rgba(96, 165, 250, 0.15);
+      color: #93c5fd;
+      border: 1px solid rgba(96, 165, 250, 0.34);
+    }
+
+    .badge--chaos {
+      background: rgba(242, 194, 48, 0.15);
+      color: #fde047;
+      border: 1px solid rgba(242, 194, 48, 0.34);
     }
 
     .domain-hint {
@@ -820,6 +936,18 @@
       background: linear-gradient(90deg, #f5a524, #ef4444);
       color: #0b0e14;
       box-shadow: 0 8px 24px rgba(245, 165, 36, 0.26);
+    }
+
+    .btn--nuke {
+      background: linear-gradient(90deg, #60a5fa, #38bdf8);
+      color: #07111e;
+      box-shadow: 0 8px 24px rgba(96, 165, 250, 0.25);
+    }
+
+    .btn--chaos {
+      background: linear-gradient(90deg, #f2c230, #f59e0b);
+      color: #14161a;
+      box-shadow: 0 8px 24px rgba(242, 194, 48, 0.26);
     }
 
     .game-card:hover .play-btn {
@@ -936,10 +1064,6 @@
         width: 100%;
       }
 
-      .game-card--wide {
-        max-width: 520px;
-      }
-
       .footer-inner {
         flex-direction: column;
         text-align: center;
@@ -965,7 +1089,7 @@
       <a href="#iletisim" class="nav-link">Contact Us</a>
       <div class="status-pill">
         <span class="status-dot"></span>
-        7 Oyun Aktif
+        9 Oyun Aktif
       </div>
     </div>
   </header>
@@ -1144,7 +1268,7 @@
       </a>
 
       <!-- 7. OYUNCU KOLTUĞU -->
-      <a class="game-card game-card--chair game-card--wide" href="./oyuncu-koltugu/">
+      <a class="game-card game-card--chair" href="./oyuncu-koltugu/">
         <div>
           <div class="card-preview preview-chair">
             <div class="chair-crosshair"></div>
@@ -1161,12 +1285,67 @@
 
           <h2 class="game-title">OYUNCU KOLTUĞU</h2>
           <p class="game-desc">
-            1v1 Düello, Rekabetçi, Ölüm Maçı ve Hayatta Kalma modlarında botları avla; kazandığın parayla yeni silahlar ve Aimbot, Wallhack, Rage Mode gibi yükseltmeleri aç[cite: 9].
+            1v1 Düello, Rekabetçi, Ölüm Maçı ve Hayatta Kalma modlarında botları avla; kazandığın parayla yeni silahlar ve yükseltmeler aç.
           </p>
         </div>
 
         <div class="play-btn btn--chair">
           <span>Oyuna Git</span>
+          <span aria-hidden="true">→</span>
+        </div>
+      </a>
+
+      <!-- 8. Dünya Savaşı: Nükleer Fetih -->
+      <a class="game-card game-card--nuke" href="./nukleer-fetih/">
+        <div>
+          <div class="card-preview preview-nuke">
+            <div class="nuke-radar"></div>
+            <div class="nuke-emblem">
+              <div class="nuke-title">☢ NÜKLEER FETİH</div>
+              <div class="nuke-sub">Gerçek &amp; Rastgele Dünya</div>
+            </div>
+          </div>
+
+          <div class="card-top">
+            <span class="mode-badge badge--nuke">Grand Strateji • Nükleer</span>
+            <span class="domain-hint">mencilis2834.fun/nukleer-fetih</span>
+          </div>
+
+          <h2 class="game-title">Dünya Savaşı: Nükleer Fetih</h2>
+          <p class="game-desc">
+            Ülkeni seç, fabrika ve pazar ekonomisini yönet, ittifaklar kur ve taktik/stratejik nükleer başlıklarla haritayı şekillendir[cite: 10].
+          </p>
+        </div>
+
+        <div class="play-btn btn--nuke">
+          <span>Fethe Başla</span>
+          <span aria-hidden="true">→</span>
+        </div>
+      </a>
+
+      <!-- 9. Kaos Atölyesi -->
+      <a class="game-card game-card--chaos" href="./kaos-atolyesi/">
+        <div>
+          <div class="card-preview preview-chaos">
+            <div class="chaos-emblem">
+              <div class="chaos-title">Kaos Atölyesi</div>
+              <div class="chaos-sub">Fizik • Ateş • Elektrik • Araç</div>
+            </div>
+          </div>
+
+          <div class="card-top">
+            <span class="mode-badge badge--chaos">2D Sandbox • Fizik &amp; Tepkime</span>
+            <span class="domain-hint">mencilis2834.fun/kaos-atolyesi</span>
+          </div>
+
+          <h2 class="game-title">Kaos Atölyesi</h2>
+          <p class="game-desc">
+            Ateş, elektrik, su, bomba ve araçlarla zincirleme tepkimeler başlat; hava durumunu ve fizik kurallarını dilediğin gibi değiştir[cite: 11].
+          </p>
+        </div>
+
+        <div class="play-btn btn--chaos">
+          <span>Atölyeye Git</span>
           <span aria-hidden="true">→</span>
         </div>
       </a>
