@@ -38,8 +38,12 @@
 
       /* 6. Asfalt Kıvılcımı */
       --racer-orange: #ff7a00;
-      --racer-amber: #fbbf24;
       --racer-glow: rgba(255, 122, 0, 0.26);
+
+      /* 7. Oyuncu Koltuğu */
+      --chair-amber: #f5a524;
+      --chair-crimson: #ef4444;
+      --chair-glow: rgba(245, 165, 36, 0.26);
     }
 
     * {
@@ -90,7 +94,6 @@
       pointer-events: none;
     }
 
-    /* Çok koyu ambiyans */
     .ambient-bg {
       position: fixed;
       inset: 0;
@@ -101,8 +104,7 @@
         radial-gradient(circle at 80% 35%, rgba(255, 59, 78, 0.035), transparent 45%),
         radial-gradient(circle at 22% 70%, rgba(168, 85, 247, 0.035), transparent 45%),
         radial-gradient(circle at 78% 70%, rgba(249, 115, 22, 0.035), transparent 45%),
-        radial-gradient(circle at 30% 92%, rgba(52, 211, 153, 0.03), transparent 48%),
-        radial-gradient(circle at 75% 92%, rgba(255, 122, 0, 0.035), transparent 48%),
+        radial-gradient(circle at 50% 92%, rgba(245, 165, 36, 0.035), transparent 48%),
         linear-gradient(180deg, #020305 0%, #010203 100%);
     }
 
@@ -275,6 +277,14 @@
       opacity: 1;
     }
 
+    /* 7. Kart (Oyuncu Koltuğu) tek kalınca ortalı ve geniş dursun */
+    .game-card--wide {
+      grid-column: 1 / -1;
+      max-width: 760px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
     /* 1. Gece Maçı */
     .game-card--soccer::before {
       background: radial-gradient(circle at top right, rgba(245, 194, 43, 0.12), transparent 62%);
@@ -327,6 +337,15 @@
     .game-card--racer:hover {
       border-color: rgba(255, 122, 0, 0.56);
       box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.9), 0 0 24px var(--racer-glow);
+    }
+
+    /* 7. Oyuncu Koltuğu */
+    .game-card--chair::before {
+      background: radial-gradient(circle at top right, rgba(245, 165, 36, 0.16), transparent 62%);
+    }
+    .game-card--chair:hover {
+      border-color: rgba(245, 165, 36, 0.58);
+      box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.9), 0 0 26px var(--chair-glow);
     }
 
     .card-preview {
@@ -619,6 +638,51 @@
       text-transform: uppercase;
     }
 
+    /* Sahne 7: Oyuncu Koltuğu (3D FPS Simülasyonu) */
+    .preview-chair {
+      background:
+        radial-gradient(circle at 50% 35%, rgba(245, 165, 36, 0.22), transparent 62%),
+        linear-gradient(180deg, #161922 0%, #0b0d12 100%);
+    }
+
+    .chair-crosshair {
+      position: absolute;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      border: 1px dashed rgba(245, 165, 36, 0.35);
+      pointer-events: none;
+    }
+
+    .chair-emblem {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 12px 24px;
+      border-radius: 14px;
+      background: rgba(12, 14, 20, 0.85);
+      border: 1px solid rgba(245, 165, 36, 0.35);
+    }
+
+    .chair-title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1.68rem;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      background: linear-gradient(90deg, #f5a524, #ef4444);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .chair-sub {
+      margin-top: 4px;
+      font-size: 0.73rem;
+      letter-spacing: 1.6px;
+      color: #fcd34d;
+      text-transform: uppercase;
+    }
+
     .card-top {
       display: flex;
       align-items: center;
@@ -671,6 +735,12 @@
       background: rgba(255, 122, 0, 0.15);
       color: #fdba74;
       border: 1px solid rgba(255, 122, 0, 0.34);
+    }
+
+    .badge--chair {
+      background: rgba(245, 165, 36, 0.15);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 165, 36, 0.34);
     }
 
     .domain-hint {
@@ -744,6 +814,12 @@
       background: linear-gradient(90deg, #f97316, #ff7a00);
       color: #0b0e14;
       box-shadow: 0 8px 24px rgba(255, 122, 0, 0.26);
+    }
+
+    .btn--chair {
+      background: linear-gradient(90deg, #f5a524, #ef4444);
+      color: #0b0e14;
+      box-shadow: 0 8px 24px rgba(245, 165, 36, 0.26);
     }
 
     .game-card:hover .play-btn {
@@ -860,6 +936,10 @@
         width: 100%;
       }
 
+      .game-card--wide {
+        max-width: 520px;
+      }
+
       .footer-inner {
         flex-direction: column;
         text-align: center;
@@ -885,7 +965,7 @@
       <a href="#iletisim" class="nav-link">Contact Us</a>
       <div class="status-pill">
         <span class="status-dot"></span>
-        6 Oyun Aktif
+        7 Oyun Aktif
       </div>
     </div>
   </header>
@@ -1053,12 +1133,40 @@
 
           <h2 class="game-title">Asfalt Kıvılcımı</h2>
           <p class="game-desc">
-            1965 Pontiac GTO'dan Ferrari F355'e aracını seç; ister zamana karşı en iyi turunu at ister oda kurup arkadaşlarınla yarış[cite: 8].
+            1965 Pontiac GTO'dan Ferrari F355'e aracını seç; ister zamana karşı en iyi turunu at ister oda kurup arkadaşlarınla yarış.
           </p>
         </div>
 
         <div class="play-btn btn--racer">
           <span>Yarışa Git</span>
+          <span aria-hidden="true">→</span>
+        </div>
+      </a>
+
+      <!-- 7. OYUNCU KOLTUĞU -->
+      <a class="game-card game-card--chair game-card--wide" href="./oyuncu-koltugu/">
+        <div>
+          <div class="card-preview preview-chair">
+            <div class="chair-crosshair"></div>
+            <div class="chair-emblem">
+              <div class="chair-title">🪑 OYUNCU KOLTUĞU</div>
+              <div class="chair-sub">3D Nişancı &amp; HvH Simülasyonu</div>
+            </div>
+          </div>
+
+          <div class="card-top">
+            <span class="mode-badge badge--chair">3D FPS • Silah &amp; Hile Mağazası</span>
+            <span class="domain-hint">mencilis2834.fun/oyuncu-koltugu</span>
+          </div>
+
+          <h2 class="game-title">OYUNCU KOLTUĞU</h2>
+          <p class="game-desc">
+            1v1 Düello, Rekabetçi, Ölüm Maçı ve Hayatta Kalma modlarında botları avla; kazandığın parayla yeni silahlar ve Aimbot, Wallhack, Rage Mode gibi yükseltmeleri aç[cite: 9].
+          </p>
+        </div>
+
+        <div class="play-btn btn--chair">
+          <span>Oyuna Git</span>
           <span aria-hidden="true">→</span>
         </div>
       </a>
