@@ -3,9 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MENCİLİS HUB</title>
+  <title>MENCİLİS HUB | Ücretsiz Tarayıcı Oyunları</title>
+  <meta name="description" content="MENCİLİS HUB: aksiyon, strateji ve simülasyon türünde ücretsiz tarayıcı oyunları. İndirmeden hemen oyna." />
+  <meta name="theme-color" content="#020305" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="assets/ads.css">
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -1069,27 +1072,78 @@
         text-align: center;
       }
     }
+
+    /* ===== Hero: hafif CSS animasyonu (banner.gif yerine) ===== */
+    .hero-gif-banner{contain:strict;isolation:isolate}
+    .hb-orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.9;will-change:transform}
+    .hb-orb--1{width:46vw;height:46vw;max-width:620px;max-height:620px;left:-6%;top:-40%;background:radial-gradient(circle,rgba(245,194,43,.55),transparent 65%);animation:hbA 14s ease-in-out infinite alternate}
+    .hb-orb--2{width:42vw;height:42vw;max-width:560px;max-height:560px;right:-4%;top:-30%;background:radial-gradient(circle,rgba(255,59,78,.5),transparent 65%);animation:hbB 17s ease-in-out infinite alternate}
+    .hb-orb--3{width:40vw;height:40vw;max-width:520px;max-height:520px;left:34%;top:10%;background:radial-gradient(circle,rgba(96,165,250,.45),transparent 65%);animation:hbC 20s ease-in-out infinite alternate}
+    .hb-grid{position:absolute;inset:-48px 0 0;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:48px 48px;
+      mask-image:linear-gradient(to bottom,black,transparent 85%);-webkit-mask-image:linear-gradient(to bottom,black,transparent 85%);animation:hbGrid 6s linear infinite}
+    .hb-scan{position:absolute;left:0;right:0;height:2px;top:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:hbScan 5s ease-in-out infinite}
+    .hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s ease}
+    .hero-gif-banner.has-video .hero-video{opacity:.6}
+    @keyframes hbA{to{transform:translate3d(18vw,10%,0) scale(1.15)}}
+    @keyframes hbB{to{transform:translate3d(-16vw,14%,0) scale(1.1)}}
+    @keyframes hbC{to{transform:translate3d(-12vw,-8%,0) scale(1.2)}}
+    @keyframes hbGrid{to{transform:translateY(48px)}}
+    @keyframes hbScan{0%{transform:translateY(0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateY(280px);opacity:0}}
+    @media (prefers-reduced-motion:reduce){.hb-orb,.hb-grid,.hb-scan{animation:none}.hb-scan{display:none}}
+
+    /* ===== Arama + kategori filtresi ===== */
+    .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    .toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:12px 16px;margin:0 0 22px;padding:12px 14px;border-radius:18px;background:var(--bg-card);border:1px solid var(--border-subtle);backdrop-filter:blur(14px)}
+    .search{flex:1 1 260px;min-width:0}
+    .search input{width:100%;height:44px;padding:0 16px 0 44px;border-radius:12px;border:1px solid rgba(255,255,255,.10);color:var(--text-main);font:500 .95rem 'Plus Jakarta Sans',sans-serif;
+      background:rgba(255,255,255,.04) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%238491a6' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m13 13 4 4'/%3E%3C/svg%3E") 15px center no-repeat;transition:border-color .2s,box-shadow .2s}
+    .search input::placeholder{color:var(--text-muted)}
+    .search input:focus{outline:none;border-color:var(--pixel-mint);box-shadow:0 0 0 3px rgba(52,211,153,.15)}
+    .chips{display:flex;flex-wrap:wrap;gap:8px}
+    .chip{height:40px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);color:var(--text-muted);
+      font:700 .8rem 'Chakra Petch',sans-serif;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;transition:all .2s ease}
+    .chip:hover{color:var(--text-main);border-color:rgba(255,255,255,.3)}
+    .chip:focus-visible{outline:2px solid var(--pixel-mint);outline-offset:2px}
+    .chip.is-on{color:#04100a;background:linear-gradient(90deg,#10b981,#34d399);border-color:transparent;box-shadow:0 6px 18px rgba(52,211,153,.25)}
+    .count{font-size:.8rem;color:var(--text-muted);margin-left:auto;white-space:nowrap}
+    .game-card[hidden]{display:none}
+    .empty{text-align:center;color:var(--text-muted);padding:34px 12px;font-size:.95rem}
+
+    /* ===== Kart rozetleri (sağ üst köşe) ===== */
+    .corner-badge{position:absolute;top:34px;right:34px;z-index:3;padding:5px 11px;border-radius:999px;font:700 .68rem 'Chakra Petch',sans-serif;letter-spacing:1.2px;color:#fff;
+      box-shadow:0 6px 16px rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(6px)}
+    .corner-badge--hot{background:linear-gradient(90deg,#ff3b4e,#f97316)}
+    .corner-badge--hot::before{content:"★ "}
+    .corner-badge--new{background:linear-gradient(90deg,#10b981,#38bdf8);color:#03110c;animation:badgePulse 2.4s ease-in-out infinite}
+    @keyframes badgePulse{50%{box-shadow:0 6px 16px rgba(0,0,0,.55),0 0 16px rgba(52,211,153,.7)}}
+    @media (prefers-reduced-motion:reduce){.corner-badge--new{animation:none}}
+
+    /* ===== Reklam yerleşimleri ===== */
+    .ad-slot--grid{grid-column:1/-1;margin:0 auto}
+    .ad-slot--end{margin:44px auto 0}
+    @media (max-width:400px){main{padding-left:12px;padding-right:12px}}
   </style>
 </head>
 <body>
   <div class="ambient-bg"></div>
   <div class="grid-overlay"></div>
 
-  <!-- Üst Kısım GIF Banner Alanı -->
-  <div class="hero-gif-banner">
-    <img src="banner.gif" alt="MENCİLİS HUB Banner GIF" />
+  <!-- Hero: hafif CSS animasyonu. Video için data-video-webm / data-video-mp4 alanlarını doldurmanız yeterli. -->
+  <div class="hero-gif-banner" aria-hidden="true" data-video-webm="" data-video-mp4="">
+    <span class="hb-orb hb-orb--1"></span><span class="hb-orb hb-orb--2"></span><span class="hb-orb hb-orb--3"></span>
+    <span class="hb-grid"></span><span class="hb-scan"></span>
   </div>
 
   <header>
     <div class="brand">
-      <img src="logo.png" alt="MENCİLİS HUB Logo" class="brand-logo" />
+      <img src="logo-sm.png" width="58" height="58" alt="MENCİLİS HUB Logo" class="brand-logo" decoding="async" />
       <div class="brand-text">MENCİLİS HUB</div>
     </div>
     <div class="header-actions">
       <a href="#iletisim" class="nav-link">Contact Us</a>
       <div class="status-pill">
         <span class="status-dot"></span>
-        9 Oyun Aktif
+        <span id="activeCount">9</span> Oyun Aktif
       </div>
     </div>
   </header>
@@ -1100,9 +1154,29 @@
       <p>Oynamak istediğin oyunu seç, ilgili sunucuya doğrudan bağlan ve maceraya başla.</p>
     </section>
 
-    <section class="games-grid" aria-label="Oyunlar">
+    <!-- Reklam: ızgara üstü -->
+    <div class="ad-slot" data-slot="home-top"><span class="ad-label">Reklam</span>
+      <div class="ad-box" data-size="728×90" data-slot="home-top"><!-- Reklam Alanı - Kod Buraya Gelecek --></div>
+    </div>
+
+    <!-- Arama + kategori filtresi -->
+    <section class="toolbar" aria-label="Oyun ara ve filtrele">
+      <label class="search"><span class="sr-only">Oyun ara</span>
+        <input id="q" type="search" placeholder="Oyun ara…  ( / )" autocomplete="off" />
+      </label>
+      <div class="chips" role="group" aria-label="Kategori">
+        <button class="chip is-on" type="button" data-cat="all" aria-pressed="true">Tümü</button>
+        <button class="chip" type="button" data-cat="aksiyon" aria-pressed="false">Aksiyon</button>
+        <button class="chip" type="button" data-cat="strateji" aria-pressed="false">Strateji</button>
+        <button class="chip" type="button" data-cat="simulasyon" aria-pressed="false">Simülasyon</button>
+      </div>
+      <span class="count" id="count" aria-live="polite"></span>
+    </section>
+
+    <section class="games-grid" id="grid" aria-label="Oyunlar">
       <!-- 1. Gece Maçı (2D Futbol) -->
-      <a class="game-card game-card--soccer" href="https://oyun.mencilis2834.fun" rel="noopener">
+      <a class="game-card game-card--soccer" data-cat="aksiyon" href="https://oyun.mencilis2834.fun" rel="noopener">
+        <span class="corner-badge corner-badge--hot">POPÜLER</span>
         <div>
           <div class="card-preview preview-soccer">
             <div class="pitch-lines">
@@ -1131,7 +1205,7 @@
       </a>
 
       <!-- 2. BalonRount -->
-      <a class="game-card game-card--balon" href="https://balonrount.mencilis2834.fun" rel="noopener">
+      <a class="game-card game-card--balon" data-cat="strateji aksiyon" href="https://balonrount.mencilis2834.fun" rel="noopener">
         <div>
           <div class="card-preview preview-balon">
             <div class="balon-emblem">
@@ -1158,7 +1232,7 @@
       </a>
 
       <!-- 3. 9-A ÖZEL -->
-      <a class="game-card game-card--makara" href="https://makara.zekisim.fun" rel="noopener">
+      <a class="game-card game-card--makara" data-cat="simulasyon" href="https://makara.zekisim.fun" rel="noopener">
         <div>
           <div class="card-preview preview-makara">
             <div class="makara-box">
@@ -1185,7 +1259,7 @@
       </a>
 
       <!-- 4. Kor Bekçisi RPG -->
-      <a class="game-card game-card--rpg" href="https://rpg.mencilis2834.fun" rel="noopener">
+      <a class="game-card game-card--rpg" data-cat="aksiyon" href="https://rpg.mencilis2834.fun" rel="noopener">
         <div>
           <div class="card-preview preview-rpg">
             <div class="ember-core">
@@ -1212,8 +1286,14 @@
         </div>
       </a>
 
+      <!-- Reklam: ızgara ortası (4. karttan sonra) -->
+      <div class="ad-slot ad-slot--grid" data-slot="home-mid"><span class="ad-label">Reklam</span>
+      <div class="ad-box" data-size="728×90" data-slot="home-mid"><!-- Reklam Alanı - Kod Buraya Gelecek --></div>
+    </div>
+
       <!-- 5. Pixel Siege -->
-      <a class="game-card game-card--pixel" href="https://pixelsiege.mencilis2834.fun" rel="noopener">
+      <a class="game-card game-card--pixel" data-cat="aksiyon" href="https://pixelsiege.mencilis2834.fun" rel="noopener">
+        <span class="corner-badge corner-badge--hot">POPÜLER</span>
         <div>
           <div class="card-preview preview-pixel">
             <div class="pixel-emblem">
@@ -1240,7 +1320,8 @@
       </a>
 
       <!-- 6. Asfalt Kıvılcımı (3D Yarış) -->
-      <a class="game-card game-card--racer" href="https://racer.mencilis2834.fun" rel="noopener">
+      <a class="game-card game-card--racer" data-cat="simulasyon aksiyon" href="https://racer.mencilis2834.fun" rel="noopener">
+        <span class="corner-badge corner-badge--hot">POPÜLER</span>
         <div>
           <div class="card-preview preview-racer">
             <div class="racer-road"></div>
@@ -1268,7 +1349,8 @@
       </a>
 
       <!-- 7. OYUNCU KOLTUĞU -->
-      <a class="game-card game-card--chair" href="./oyuncu-koltugu/">
+      <a class="game-card game-card--chair" data-cat="aksiyon simulasyon" href="./oyuncu-koltugu/">
+        <span class="corner-badge corner-badge--new">YENİ</span>
         <div>
           <div class="card-preview preview-chair">
             <div class="chair-crosshair"></div>
@@ -1296,7 +1378,8 @@
       </a>
 
       <!-- 8. Dünya Savaşı: Nükleer Fetih -->
-      <a class="game-card game-card--nuke" href="./nukleer-fetih/">
+      <a class="game-card game-card--nuke" data-cat="strateji" href="./nukleer-fetih/">
+        <span class="corner-badge corner-badge--new">YENİ</span>
         <div>
           <div class="card-preview preview-nuke">
             <div class="nuke-radar"></div>
@@ -1313,7 +1396,7 @@
 
           <h2 class="game-title">Dünya Savaşı: Nükleer Fetih</h2>
           <p class="game-desc">
-            Ülkeni seç, fabrika ve pazar ekonomisini yönet, ittifaklar kur ve taktik/stratejik nükleer başlıklarla haritayı şekillendir[cite: 10].
+            Ülkeni seç, fabrika ve pazar ekonomisini yönet, ittifaklar kur ve taktik/stratejik nükleer başlıklarla haritayı şekillendir.
           </p>
         </div>
 
@@ -1324,7 +1407,8 @@
       </a>
 
       <!-- 9. Kaos Atölyesi -->
-      <a class="game-card game-card--chaos" href="./kaos-atolyesi/">
+      <a class="game-card game-card--chaos" data-cat="simulasyon" href="./kaos-atolyesi/">
+        <span class="corner-badge corner-badge--new">YENİ</span>
         <div>
           <div class="card-preview preview-chaos">
             <div class="chaos-emblem">
@@ -1340,7 +1424,7 @@
 
           <h2 class="game-title">Kaos Atölyesi</h2>
           <p class="game-desc">
-            Ateş, elektrik, su, bomba ve araçlarla zincirleme tepkimeler başlat; hava durumunu ve fizik kurallarını dilediğin gibi değiştir[cite: 11].
+            Ateş, elektrik, su, bomba ve araçlarla zincirleme tepkimeler başlat; hava durumunu ve fizik kurallarını dilediğin gibi değiştir.
           </p>
         </div>
 
@@ -1350,6 +1434,7 @@
         </div>
       </a>
     </section>
+    <p class="empty" id="empty" hidden>Aramanla eşleşen oyun bulunamadı. Başka bir kelime veya kategori dene.</p>
 
     <!-- İletişim / Contact Us -->
     <section id="iletisim" class="contact-section" aria-label="İletişim">
@@ -1368,6 +1453,11 @@
         </a>
       </div>
     </section>
+
+    <!-- Reklam: footer üstü -->
+    <div class="ad-slot ad-slot--end" data-slot="home-bottom"><span class="ad-label">Reklam</span>
+      <div class="ad-box" data-size="728×90" data-slot="home-bottom"><!-- Reklam Alanı - Kod Buraya Gelecek --></div>
+    </div>
   </main>
 
   <footer>
@@ -1380,5 +1470,52 @@
       </div>
     </div>
   </footer>
+
+  <script>
+  (() => {
+    /* Türkçe karakter duyarsız arama: İ/ı/ş/ğ/ü/ö/ç -> ascii */
+    const norm = t => t.toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    const cards = [...document.querySelectorAll('#grid .game-card')];
+    const index = cards.map(c => norm(c.textContent + ' ' + c.dataset.cat));
+    const q = document.getElementById('q'), count = document.getElementById('count'), empty = document.getElementById('empty');
+    const mid = document.querySelector('[data-slot="home-mid"]'), chips = [...document.querySelectorAll('.chip')];
+    let cat = 'all';
+    document.getElementById('activeCount').textContent = cards.length;
+
+    function apply() {
+      const term = norm(q.value.trim());
+      let n = 0;
+      cards.forEach((c, i) => {
+        const ok = (cat === 'all' || c.dataset.cat.split(' ').includes(cat)) && (!term || index[i].includes(term));
+        c.hidden = !ok; if (ok) n++;
+      });
+      count.textContent = n + ' / ' + cards.length + ' oyun';
+      empty.hidden = n > 0;
+      if (mid) mid.hidden = (cat !== 'all' || term !== '');   /* filtre aktifken ortadaki reklam gizlenir */
+    }
+    q.addEventListener('input', apply);
+    chips.forEach(b => b.addEventListener('click', () => {
+      cat = b.dataset.cat;
+      chips.forEach(x => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', on); });
+      apply();
+    }));
+    document.addEventListener('keydown', e => {
+      if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); q.focus(); }
+      if (e.key === 'Escape' && document.activeElement === q) { q.value = ''; apply(); q.blur(); }
+    });
+    apply();
+
+    /* Opsiyonel hero videosu: yalnızca data-video-* doluysa, hareket azaltma/veri tasarrufu kapalıysa yüklenir. */
+    addEventListener('load', () => {
+      const h = document.querySelector('.hero-gif-banner'), webm = h.dataset.videoWebm, mp4 = h.dataset.videoMp4;
+      if (!(webm || mp4) || matchMedia('(prefers-reduced-motion:reduce)').matches || (navigator.connection && navigator.connection.saveData)) return;
+      const v = document.createElement('video');
+      Object.assign(v, { muted: true, loop: true, autoplay: true, playsInline: true, preload: 'metadata', className: 'hero-video' });
+      [[webm, 'video/webm'], [mp4, 'video/mp4']].forEach(([src, type]) => { if (src) { const s = document.createElement('source'); s.src = src; s.type = type; v.appendChild(s); } });
+      v.addEventListener('playing', () => h.classList.add('has-video'));
+      h.prepend(v);
+    });
+  })();
+  </script>
 </body>
 </html>

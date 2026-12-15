@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Dünya Savaşı: Nükleer Fetih</title>
+<style>
+:root{--bg:#e9edf6;--pn:#d5dbec;--tx:#10131c;--bt:#fff;--bd:#8a93b4;--ac:#9fb4ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1019;--pn:#181c2a;--tx:#f2f4fb;--bt:#2f3550;--bd:#6b7499;--ac:#4a5e9a}}
+:root[data-theme="dark"]{--bg:#0d1019;--pn:#181c2a;--tx:#f2f4fb;--bt:#2f3550;--bd:#6b7499;--ac:#4a5e9a}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body{display:flex;flex-direction:column;height:100%}
+#hud{display:flex;flex-wrap:wrap;gap:3px 12px;padding:5px 10px;background:var(--pn);font-size:13px;font-weight:700}
+#c{flex:1;min-height:0;width:100%;display:block;touch-action:none}
+#info{padding:4px 10px;font-size:12px;background:var(--pn);min-height:30px}
+#ctl{display:flex;flex-direction:column;gap:5px;padding:5px 6px;background:var(--pn)}
+#row1{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700}
+#pw{flex:1;height:26px}
+#row2{display:flex;gap:4px}
+button{border:2px solid var(--bd);background:var(--bt);color:var(--tx);border-radius:8px;font:inherit;font-weight:700}
+#row2 button{flex:1;padding:7px 1px;font-size:10.5px}
+#row2 button small{display:block;font-weight:500;font-size:9px}
+#bn{border-color:#e0a030}#bn.on,.on{background:var(--ac)}
+#sheet{display:none;position:fixed;left:0;right:0;bottom:0;max-height:78%;overflow:auto;background:var(--pn);border-top:3px solid var(--bd);padding:10px 10px calc(12px + env(safe-area-inset-bottom,0px));box-sizing:border-box;z-index:5}
+#sheet .sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:16px}
+#sheet button{padding:8px 10px;margin:2px;font-size:13px}
+#sheet .g{display:grid;gap:6px}#sheet .g button{text-align:left;margin:0;padding:12px}
+#sheet small{display:block;font-weight:500;font-size:11px;opacity:.85}
+#sheet .r{display:flex;justify-content:space-between;align-items:center;margin:5px 0;font-size:14px;gap:6px}
+#sheet .no{opacity:.5}#sheet input{font:inherit;padding:6px;border-radius:6px;border:2px solid var(--bd);width:130px;background:var(--bt);color:var(--tx)}
+</style></head><body>
+<div id="hud"></div><canvas id="c"></canvas><div id="info"></div>
+<div id="ctl"><div id="row1"><span>Saldırı gücü:</span><input id="pw" type="range" min="5" max="100" value="50"><span id="pl">%50</span></div>
+<div id="row2"><button data-s="ins">İnşa<small>Fabrika</small></button><button data-s="paz">Pazar<small>Sat/Al</small></button><button data-s="itt">İttifak<small>Diplomasi</small></button><button id="bn"></button><button id="bg">Geri Çek<small>Saldırı</small></button><button data-s="ayar">Ayarlar<small>⚙</small></button></div></div>
+<div id="sheet"></div>
+<script>
+"use strict";
+const GW=560,GH=215,N2=GW*GH,$=i=>document.getElementById(i),cv=$("c"),cx=cv.getContext("2d");
+const BOMB={taktik:{ad:"Taktik Nükleer Başlık",nc:150,nu:3,cd:15,r:2,rr:4,rad:10,loss:.4},
+ stratejik:{ad:"Stratejik Nükleer Başlık",nc:450,nu:9,cd:35,r:5,rr:7,rad:18,loss:.7},
+ kobalt:{ad:"Kobalt Bombası (Kirli Bomba)",nc:700,nu:15,cd:55,r:3,rr:9,rad:60,loss:.55}};
+const F={demir:{ad:"Demir Madeni",c:100,d:0,i:"+1,0 Demir/sn"},petrol:{ad:"Petrol Kuyusu",c:150,d:20,i:"+0,7 Petrol/sn"},uran:{ad:"Uranyum Madeni",c:300,d:40,i:"+0,1 Uranyum/sn (nükleer için)"},
+ askerf:{ad:"Silah Fabrikası",c:200,d:30,i:"+3 Asker/sn (0,4 Petrol/sn harcar)"},banka:{ad:"Banka",c:250,d:30,i:"+3 Para/sn"},
+ savunma:{ad:"Füze Savunma Sistemi",c:350,d:60,i:"Gelen nükleer saldırıyı düşürme ihtimalini artırır (üst üste kurulunca birikir)"}};
+const MAT={d:["Demir",1.5],pt:["Petrol",3],u:["Uranyum",40]},DIFF=[0,.75,1,1.3];
+const FANT=["Kızıl Devlet","Turuncu Birlik","Mavi Federasyon","Yeşil İmparatorluk","Mor Hanedan","Altın Orda","Kuzey Birliği","Güney Krallığı","Demir Cumhuriyeti","Çöl Hanlığı","Dağ Beylikleri","Ada Devleti","Batı Konfederasyonu","Doğu Sultanlığı","Orta Cumhuriyet"];
+let S={speed:1,bots:8,diff:2,sound:1,vib:1,auto:1,labels:1,map:"dunya",name:""};try{Object.assign(S,JSON.parse(localStorage.getItem("tsn2")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("tsn2",JSON.stringify(S))}catch(e){}};
+/* ===== Gerçek dünya verisi: kıta/ada kıyı çizgileri [boylam,enlem,...] ===== */
+const LAND=[
+[-168,65.5,-163,68.5,-156,71.3,-141,69.6,-128,70,-115,68.8,-100,68,-95,71.5,-88,68.5,-82,69.5,-80,66,-77,63,-72,62,-67,60,-64,60,-61,56,-56,52,-59,48,-64,46,-66,44,-70,43,-70,41.5,-74,40.5,-76,37,-76,35,-81,31.5,-80,26,-82,27,-84,30,-88,30.3,-94,29.5,-97,27,-97.5,22,-95,18.5,-91,18.7,-90,21,-87,21.5,-88,16,-84,15.7,-83,11,-81,8.5,-79,9,-77.5,8.5,-77,7.5,-80,7.3,-83,8.5,-86,11,-88,13,-92,14.5,-95,16,-105.5,20,-106,23,-109,25.5,-112,29,-114.7,31.7,-117,32.5,-120.5,34.5,-122.5,37.5,-124,40.5,-124,46,-124.7,48.4,-123,49,-127,51,-130,54.5,-133,57,-137,59,-142,60,-148,60.5,-152,59,-158,57,-162,55.5,-158,58.5,-162,60,-165,62,-166,64],
+[-117,32.5,-114.7,30,-112,26,-110,23,-109.5,23,-111,26,-114.5,31.5],
+[-77,8.5,-75,11,-72,12,-71,11,-68,10.6,-62,10.7,-61,8.5,-57,6,-52,5,-50,1.5,-50,0,-48,-1,-44,-2.5,-40,-3,-35,-5.5,-35,-9,-38.5,-13,-39,-17.5,-41,-22,-45,-23.5,-48.5,-26,-49,-29,-53,-34,-56,-34.8,-58,-34.5,-57,-36.5,-57,-38.5,-62,-39,-65,-41,-63.5,-42.5,-65.5,-45,-67.5,-46.5,-66,-48,-69,-51,-68.5,-52.5,-71,-54,-74,-52,-75,-47,-73.5,-42,-73.5,-37,-71.5,-32,-70.5,-25,-70.3,-18.3,-75,-15,-78,-10,-81,-6,-80.5,-3,-80,-1,-79,1.5,-77.5,4,-77.3,7],
+[-5.9,35.8,-2,35.1,3,36.8,10,37.3,11,33.5,15,32.3,20,32,24,32,29,31,32.3,31.2,32.5,30,33,28,35,24,37.2,21,38.5,18,41,14,43,12.5,44,10.5,51.2,11.8,49,6,46,2,41.5,-2,39.3,-5,40.5,-10.5,40.5,-15,35,-20,35.5,-24,32.8,-26.5,32,-29,27,-33.5,22,-34.2,18.4,-34.2,17.2,-30,15,-26,11.8,-17.5,13.5,-12,12.3,-6,9.3,-1,9.5,3.5,6,4.3,1,6,-4,5.2,-8,4.5,-13,8,-16.8,12.5,-17.4,14.7,-16.5,19,-17,21,-13,27.5,-9.8,29.5,-9.5,32,-6.5,34.3],
+[49.3,-12,50.4,-15.5,47.5,-24.5,44.3,-25,43.3,-22,44.5,-17,47,-15],
+[-5.5,36.2,-9,37,-9.5,39,-8.8,42,-9.3,43.2,-2,43.5,-1.5,46,-4.5,48.4,-1.5,48.8,1.5,50.2,3.5,51.3,5,53.2,8.5,54,8.3,56.5,10.5,57.7,8,58.1,5,59.5,5,62,9,63.5,12.5,66,15,68.5,19,70,25,71,31,70.2,33,69.3,41,66.5,44,66.2,44,68.5,53,68.7,60,69.5,68,68.3,73,72.5,80,73.5,87,74,100,77.5,105,77,113,74,128,73,140,72.8,150,71.3,160,69.7,170,70,180,68.8,180,65,179,62.5,170,60,163,59.8,162,56,156,51,155.5,57,150,59.5,143,59,135,54.5,141,53,140.5,48.5,135,43.5,131,42.5,129.5,40.5,127.5,39.7,129.5,36,129,35.1,126.5,34.5,126.5,37.5,125,39.5,121.5,39,122,40.5,118,39,119,37,122.5,37.2,120.5,36,119.5,34.5,121.8,31.8,121.8,29,119.5,25.5,116.5,23,113,22,110,21,108.5,21.7,106,20,105.8,19,108.8,15.5,109,12,105,8.7,104.8,10.3,102.5,12.2,100.2,13.5,99.2,10,100.5,7,102.2,6.2,103.5,4.3,103.4,1.4,101.3,2.7,100.3,5.5,98.5,8,98.3,12.5,97.5,16.5,94.2,16.2,94.5,18.8,92,21.3,90.5,22.3,88.5,21.7,86.8,20.5,84.5,19,82,16.4,80.2,15.5,80.3,13,79.8,10.5,77.5,8.1,76.2,9.8,74.8,13,73.2,17.5,72.8,20.2,70.5,21,69,22.5,68.2,23.7,66.5,25.3,62,25.2,57.5,25.7,59.8,22.5,58.5,20.5,57.5,18.5,55,17,52.2,16,49,14.2,45,12.8,43.2,13,42.7,15.5,41,19,39,21.5,37,24.5,35,28,34.8,29.6,32.6,30,34.2,31.3,35,33,35.8,35.5,36,36.5,34.5,36.8,32,36.2,30,36.2,28,36.7,27.2,37.7,26.4,39.3,26.2,40.1,26,41,24,40.8,23,40.3,22.8,39.5,24,38.2,23,36.5,21.8,37,21,38.5,20,40,19.4,41.8,18.5,42.5,16,43.3,14,44.9,13.6,45.7,12.3,45.3,12.5,44.2,13.6,43.5,14.5,42.2,16,41.8,18.4,40.2,16.6,39,16,38,15.8,39.9,14.5,40.7,12.5,41.5,11,42.6,10.2,43.8,8.5,44.4,7.5,43.8,4.5,43.4,3.2,42.5,3,41.8,0.5,40.7,-0.3,39.3,-0.5,38.2,-2,36.8],
+[-180,68.8,-170,66,-172,64.5,-180,65],
+[-55,60,-45,60,-40,65,-22,70,-20,76,-18,82,-35,83.5,-60,82.5,-68,78,-60,76,-55,70,-52,65],[-24,64.5,-18,63.4,-14,64.5,-15,66.4,-22,66.3],[-10,52,-6,52.2,-6,55,-8,55.2],
+[-5.5,50,1.5,51,1.7,52.7,-.5,54.5,-2,55.8,-2,57.6,-3.5,58.6,-5.5,58.5,-6,56.5,-5,55,-3,54,-4.5,53.2,-4.5,51.5,-3,51.4],
+[130.9,34,133,35.5,136,35.8,138,37.5,140,40.5,141.5,41.3,142,39,141,36,139.8,35,137,34.6,135.5,33.7,133,34.3],[140,42,141.5,45.3,145.4,43.4,143.3,42],[129.7,33.2,131.5,33.8,131.8,31.5,130.3,31.2],[132.5,33.8,134.5,34.2,134.2,33.2,133,32.8],
+[120.1,23,121.5,25.2,122,24,120.9,22],[142,46,143,49,143,53.5,142,54,141.7,49],
+[120,14,121,18.5,122.2,18.3,122,14.5,124,13.8,123.5,12.8,121,13.6],[122,7,125.5,9.5,126.5,7,125.5,5.8,123,7],[122.5,10.5,125,11,125,10,123,9.5],
+[95.3,5.5,98,4,104,-1.5,106,-5.8,104.5,-5.8,100,-1.5,96,3],[105.3,-6.5,108,-6.3,114.5,-7.7,114.2,-8.7,108,-8.2,105.5,-7],
+[109,1.5,111,2,114,4.5,117,7,119,5,118.2,1,116.5,-3.5,114,-4,110.5,-3,109.5,-1],[119.5,-5.5,120,0,121,1.2,125,1.5,121.2,-1,123,-4,121.5,-4.7,120.5,-3,119.7,-3.5],
+[131,-1,135,-3.3,138,-1.8,145,-4.5,150,-10.3,147,-10.5,143,-8,141,-9.2,138.5,-8,137,-4.5,133,-4],
+[113.2,-22,114.2,-26,115,-33.5,118,-35,123,-33.8,129,-31.5,134,-32.7,138,-35,140,-37.7,144,-38.3,147,-38.8,150,-37.5,153,-31,153.5,-27,151,-23.5,149,-20,146,-19,145.5,-14.8,143.5,-14,142.5,-10.7,141.5,-13,141,-17,139,-17.5,136,-15.2,136.7,-12.2,132.5,-11.5,130,-12.5,129.5,-15,126,-14,122.5,-17.5,121,-19.5,117,-20.7],
+[144.7,-40.7,148.3,-41,148,-43.2,146,-43.6],[172.7,-34.5,175.3,-37,178.5,-37.7,176.7,-40.5,175,-41.5,174.5,-39.5],[172.7,-40.5,174.5,-41.5,174,-43.5,171,-45,166.5,-46,168,-44],
+[-85,21.9,-80,23.2,-74.2,20.2,-77.5,19.9,-81,22],[-74.4,18.4,-72.5,19.9,-68.4,18.7,-70,18.2,-72,18],
+[-80,63.5,-72,67.5,-62,67,-64,63,-70,62.5],[-118,69.5,-102,69.5,-100,72.5,-114,73.5],[-90,76.5,-62,81.5,-75,83,-95,80],[-125,72,-117,74,-123,74.5],[-59.5,47.7,-52.7,47.5,-53.5,51.5,-56,51.7],
+[79.8,6,81.8,7.5,80.3,9.7,79.9,8],[12.4,38,15.6,38.2,15,36.7],[8.2,39.2,9.7,39.2,9.6,41.1,8.3,41],[52,71,57,70.7,68,76.5,60,76.5],[32.3,35,34.5,35.6,34,34.9],[11,79,16,77.5,25,77.5,22,80.3,13,80]];
+const SEA=[
+[10.2,55,11,54.2,12,54.3,14.2,54,19.5,54.4,21,55.5,21.2,57,24.3,57.2,23.2,58.4,24,59.4,28,59.4,30.3,60,28,60.3,23,59.9,21.5,61,21.2,63,25.3,65.5,21.5,65.3,17.4,62.6,17.2,60.7,18.5,59.3,16.6,57.6,16,56.2,14.3,55.3,12.8,55.4,12.5,56.2,10.2,57.2],
+[28,41.2,31.5,41.1,35,42,38,41,41.5,41.5,41.5,43,40,43.5,37.5,44.7,36.5,45.3,35,45,33.5,44.4,32,46.4,30.7,46.5,29.7,45.2,28.7,44,27.8,43],
+[47,45,50,46.5,53,45.5,53,42,54,40,53.5,37,50.5,37,49,38.5,49,40,47.5,43],
+[-94.5,59,-93,57,-88,56.5,-85,55.2,-82.2,52.8,-79.5,51.5,-78.8,54,-77.2,56.5,-78,59,-77,62,-81,63.5,-84,65,-87,64.2,-90,63.5,-94,61.5],
+[48.2,30.2,49.5,30.2,50.8,28.5,52.5,27.5,54.5,26.6,56.2,26.6,56.3,25.9,55.5,25,54.2,24.2,52,24,51.4,25.6,51,26.1,50.2,26.5,49.8,27.3,48.8,28.5]];
+/* Ülke "çapa" noktaları: [ad, boylam,enlem,ağırlık, ...]. Sınırlar ağırlıklı Voronoi ile basitleştirilmiştir. */
+const COUNTRIES=[["ABD",-100,39,1.15,-120,40,.8,-82,37,.8,-152,64,.9],["Kanada",-108,57,1.2,-80,52,1,-68,52,.7,-95,74,1.2,-120,66,.9],["Meksika",-102,24,1],["Orta Amerika",-88,14,.9],["Küba",-79,21.8,.5],["Dominik",-70,18.8,.4],
+["Kolombiya",-73,4,.8],["Venezuela",-66,7,.7],["Ekvador",-78,-1.5,.45],["Peru",-75,-10,.8],["Bolivya",-65,-17,.7],["Brezilya",-52,-10,1.2,-62,-5,1,-45,-12,.9],["Şili",-71,-30,.4,-72,-45,.5],["Arjantin",-65,-35,.9,-68,-48,.7],["Paraguay",-58,-23,.5],["Uruguay",-56,-33,.4],["Guyana",-58,5,.35],
+["Grönland",-42,73,1.2],["İzlanda",-19,65,.6],["İrlanda",-8,53,.4],["İngiltere",-1.5,52.5,.5,-4,57,.4],["Portekiz",-8,39.5,.35],["İspanya",-4,40,.8],["Fransa",2.5,46.7,.8],["Almanya",10.3,51,.6],["İtalya",12.5,42.5,.65],["Polonya",19.5,52,.55],["Ukrayna",31,49,.9],["Romanya",25,45.8,.55],["Yunanistan",22,39.5,.5],["Türkiye",35,39,.9],["İsveç",16,62,.8],["Norveç",9,62,.6],["Finlandiya",26,64.5,.65],["Beyaz Rusya",28,53.5,.4],["Macaristan",19,47,.4],["Balkanlar",20,44,.45],
+["Rusya",45,58,1.15,70,62,1.4,100,62,1.6,130,62,1.5,160,64,1.1,38,52,.6,60,53,.6],["Kazakistan",68,48,1.1],["Özbekistan",64,41,.6],["Türkmenistan",58,39,.5],["Kafkasya",44,41.5,.4],["Moğolistan",103,47,1],["Çin",105,34,1.15,118,30,.7,90,40,1.1,125,45,.8],["Afganistan",66,34,.55],["Pakistan",69,29,.65],["Hindistan",79,22,1],["Bangladeş",90,24,.3],["İran",54,32,.9],["Irak",44,33,.5],["Suriye",38,35,.4],["Suudi Arabistan",45,24,1],["Yemen",47,16,.45],["Umman",56,20,.4],
+["Tayland",101,15,.55],["Vietnam",106,17,.45],["Myanmar",96,21,.5],["Malezya",102,4,.35,114,3,.4],["Japonya",138,36,.5,142,43,.4],["Kore",127.5,37,.35],["Filipinler",122,13,.5],["Endonezya",110,-7,.4,100,0,.6,116,0,.5,122,-2,.4,138,-4,.8],["Avustralya",134,-25,1.2],["Yeni Zelanda",173,-41,.4,175,-38,.3],["Madagaskar",46.5,-19,.45],["Sri Lanka",80.7,7.6,.3],["Tayvan",121,23.7,.25],
+["Mısır",30,27,.8],["Libya",17,27,.9],["Cezayir",3,28,1],["Fas",-6,32,.5],["Tunus",9.5,34,.3],["Mali",-3,17,.8],["Nijer",9,17,.7],["Çad",18,15,.7],["Sudan",30,15,.9],["Etiyopya",40,8,.7],["Somali",46,5,.45],["Kenya",37.5,0,.5],["Nijerya",8,9,.6],["Gana",-3,7.5,.4],["Kongo",23,-2,1],["Angola",17,-12,.7],["Tanzanya",35,-6,.55],["Zambiya",27,-14,.6],["Namibya",17,-22,.55],["Güney Afrika",24,-29,.7],["Moritanya",-11,20,.6],["Mozambik",35,-18,.5],["Kamerun",12,5,.5],["Senegal",-14,14.5,.3]];
+
+const off=document.createElement("canvas");off.width=GW;off.height=GH;const ox=off.getContext("2d"),img=new ImageData(GW,GH);
+const DX=[1,-1,0,0,2,-2,0,0,1,1,-1,-1],DY=[0,0,1,-1,0,0,2,-2,1,-1,1,-1];
+let VW=0,VH=0,z=1,cam={x:0,y:0},W,own,rad,base,names,col,NP,troops,tiles,res,atks,mis,bt,ncd,cen,land,phase,fac,pr,rt,adj,ally,allyCd,ICON={},mod=null,facT=null,nh=null,bombSel="stratejik",sheet="menu",alerts=[],rings=[],shake=0,flash=0,over=null,paused=false,lastTile="",acc=0,pt=0,AC,rf=0,dirty=true,lastR=0,botAcc=0,botI=1,adjT=0;
+const fm=n=>n>=1e6?(n/1e6).toFixed(1)+"Mn":n>=1e3?(n/1e3).toFixed(1)+"B":Math.floor(n)+"";
+
+/* ===== Arazi üretimi ===== */
+const inP=(p,x,y)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>y)!=(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+function fillPoly(f,v){const p=[];let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<f.length;i+=2){const x=(f[i]+180)/360*GW,y=(80-f[i+1])/138*GH;p.push([x,y]);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+ for(let y=Math.max(0,Math.floor(y0));y<=Math.min(GH-1,Math.ceil(y1));y++)for(let x=Math.max(0,Math.floor(x0));x<=Math.min(GW-1,Math.ceil(x1));x++)if(inP(p,x+.5,y+.5))W[y*GW+x]=v}
+function blur(g,n){for(let k=0;k<n;k++){const h=new Float32Array(N2);for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){let t=0,c=0;for(let dy=-1;dy<=1;dy++){const ny=y+dy;if(ny<0||ny>=GH)continue;for(let dx=-1;dx<=1;dx++){const nx=x+dx;if(nx<0||nx>=GW)continue;t+=g[ny*GW+nx];c++}}h[y*GW+x]=t/c}g=h}return g}
+function nrm(g){const s=Float32Array.from(g).sort(),o=new Float32Array(N2);for(let i=0;i<N2;i++){let lo=0,hi=N2-1;const v=g[i];while(lo<hi){const m=(lo+hi)>>1;if(s[m]<v)lo=m+1;else hi=m}o[i]=lo/N2}return o}
+const rnd=()=>new Float32Array(N2).map(()=>Math.random());
+function terrain(){W=new Uint8Array(N2);const el=nrm(blur(rnd(),2)),mo=nrm(blur(rnd(),5));
+ if(S.map=="dunya"){W.fill(1);LAND.forEach(p=>fillPoly(p,0));SEA.forEach(p=>fillPoly(p,1))}
+ else{const a=nrm(blur(rnd(),5)),b=nrm(blur(rnd(),1)),c=new Float32Array(N2);for(let i=0;i<N2;i++)c[i]=a[i]*.82+b[i]*.18;const n=nrm(c);for(let i=0;i<N2;i++)W[i]=n[i]<.42?1:0}
+ land=0;for(let i=0;i<N2;i++)if(!W[i])land++;makeBase(el,mo)}
+function makeBase(el,mo){base=new Uint8ClampedArray(N2*3);const dist=new Uint8Array(N2).fill(99),q=[];for(let i=0;i<N2;i++)if(!W[i]){dist[i]=0;q.push(i)}
+ for(let h=0;h<q.length;h++){const i=q[h],d=dist[i];if(d>=9)continue;const x=i%GW;for(const j of[i-1,i+1,i-GW,i+GW]){if(j<0||j>=N2||(j==i-1&&x==0)||(j==i+1&&x==GW-1))continue;if(dist[j]==99){dist[j]=d+1;q.push(j)}}}
+ for(let i=0;i<N2;i++){const al=Math.abs(80-((i/GW|0)+.5)*138/GH);let r,g,b;
+  if(W[i]){const t=Math.min(1,(dist[i]-1)/8);r=78-58*t;g=160-106*t;b=196-84*t}
+  else{const e=el[i],m=mo[i];if(al>68){r=232;g=238;b=244}else if(m<.3&&al>12&&al<38){r=216;g=190;b=130}else if(al<22){r=50;g=128;b=56}else if(al<50){r=72;g=138;b=62}else{r=66;g=102;b=68}
+   if(e>.78){const k=Math.min(1,(e-.78)*5);r+=(135-r)*k;g+=(122-g)*k;b+=(108-b)*k}const s=.86+e*.24;r*=s;g*=s;b*=s}
+  base[i*3]=r;base[i*3+1]=g;base[i*3+2]=b}}
+function assignReal(){const A=[];COUNTRIES.forEach((c,k)=>{names.push(c[0]);for(let j=1;j<c.length;j+=3)A.push([c[j],c[j+1],c[j+2],k+1])});
+ for(let i=0;i<N2;i++)if(!W[i]){const lo=-180+(i%GW+.5)*360/GW,la=80-((i/GW|0)+.5)*138/GH,cl=Math.cos(la*Math.PI/180);let b=1e9,bk=0;for(const a of A){const s=Math.hypot((lo-a[0])*cl,la-a[1])/a[2];if(s<b){b=s;bk=a[3]}}own[i]=bk;tiles[bk]++}}
+function sp(p,x,y){for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const nx=x+dx,ny=y+dy,i=ny*GW+nx;if(nx>=0&&ny>=0&&nx<GW&&ny<GH&&!W[i]&&!own[i]){own[i]=p;tiles[p]++}}}
+function init(){terrain();const real=S.map=="dunya";NP=real?COUNTRIES.length:1+S.bots;own=new Uint8Array(N2);rad=new Float32Array(N2);tiles=Array(NP+1).fill(0);names=[""];
+ if(real)assignReal();else{names.push(S.name||"Sizin Ülke",...FANT.slice(0,S.bots));const sps=[];for(let p=2;p<=NP;p++)for(let t=0;t<500;t++){const x=3+Math.floor(Math.random()*(GW-6)),y=3+Math.floor(Math.random()*(GH-6));if(W[y*GW+x]||sps.some(s=>Math.hypot(s[0]-x,s[1]-y)<31))continue;sps.push([x,y]);sp(p,x,y);break}}
+ troops=tiles.map((t,p)=>real?t*3+100:300);col=[null];for(let p=1;p<=NP;p++)col.push(hsl((p*137.5)%360,55+(p%3)*9,46+(p%2)*8));if(!real)col[1]=[255,225,50];
+ res=Array.from({length:NP+1},()=>({m:300,d:50,pt:0,u:0}));pr={d:1.5,pt:3,u:40};rt={d:0,pt:0,u:0,m:0,a:0,up:0};pt=0;atks=[];mis=[];fac=new Map();adj=null;
+ bt=Array(NP+1).fill(0);ncd=Array(NP+1).fill(0).map(()=>({taktik:0,stratejik:0,kobalt:0}));ally=Array(NP+1).fill(false);allyCd=Array(NP+1).fill(0);cen=Array(NP+1).fill(null);mod=null;nh=null;bombSel="stratejik";over=null;alerts=[];rings=[];shake=flash=0;phase="spawn";dirty=true;
+ z=VW/GW;cam.x=cam.y=0;clamp();say(real?"Oynamak istediğin ülkeye dokun":"Başlangıç noktanı seç: bir kara karesine dokun","#ffff78");drawSheet()}
+function hsl(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));return[f(0)*255|0,f(8)*255|0,f(4)*255|0]}
+function swapP(a,b){if(a==b)return;for(let i=0;i<N2;i++){if(own[i]==a)own[i]=b;else if(own[i]==b)own[i]=a}for(const f of fac.values()){if(f.p==a)f.p=b;else if(f.p==b)f.p=a}
+ for(const r of[names,col,troops,tiles,res,ncd,bt,cen])[r[a],r[b]]=[r[b],r[a]]}
+
+/* ===== Fabrika ikonları ===== */
+function mkIcons(){const poly=(g,c,a)=>{g.fillStyle=c;g.beginPath();g.moveTo(a[0],a[1]);for(let i=2;i<a.length;i+=2)g.lineTo(a[i],a[i+1]);g.closePath();g.fill()};
+ for(const t in F){const c=document.createElement("canvas");c.width=c.height=32;const g=c.getContext("2d");g.fillStyle="#dfe3ec";g.fillRect(0,0,32,32);
+  if(t=="demir"){poly(g,"#6b6f7a",[3,26,13,8,20,18,24,13,30,26]);g.fillStyle="#111";g.fillRect(12,19,7,7);g.fillStyle="#caa24a";g.fillRect(3,27,26,2)}
+  else if(t=="petrol"){g.strokeStyle="#222";g.lineWidth=2;g.beginPath();g.moveTo(16,5);g.lineTo(9,26);g.moveTo(16,5);g.lineTo(23,26);g.moveTo(11,17);g.lineTo(21,17);g.moveTo(13,11);g.lineTo(19,11);g.stroke();g.fillStyle="#222";g.beginPath();g.arc(16,5,3,0,7);g.fill();g.fillStyle="#7a5a30";g.fillRect(4,26,24,4)}
+  else if(t=="uran"){g.fillStyle="#8dff4a";g.beginPath();g.arc(16,16,14,0,7);g.fill();g.fillStyle="#111";for(let k=0;k<3;k++){const a=k*2.094-1.57-.52;g.beginPath();g.moveTo(16,16);g.arc(16,16,10,a,a+1.047);g.fill()}g.beginPath();g.arc(16,16,2.5,0,7);g.fill()}
+  else if(t=="askerf"){g.fillStyle="#8a8f9c";g.fillRect(3,14,26,14);g.fillStyle="#5c616e";g.fillRect(8,6,5,9);g.fillRect(16,9,5,6);g.fillStyle="#fff";g.beginPath();g.arc(10,4,3,0,7);g.arc(14,2.5,2.5,0,7);g.fill();g.fillStyle="#ffd24a";g.fillRect(6,18,4,4);g.fillRect(14,18,4,4);g.fillRect(22,18,4,4);g.fillStyle="#d03030";g.fillRect(26,4,5,4);g.fillRect(26,4,1,10)}
+  else if(t=="savunma"){g.fillStyle="#2a3550";g.beginPath();g.arc(16,20,13,3.3,6.1);g.fill();g.strokeStyle="#9fd4ff";g.lineWidth=2;g.beginPath();g.arc(16,20,9,3.3,6.1);g.stroke();g.beginPath();g.arc(16,20,13,3.3,6.1);g.stroke();g.fillStyle="#ff5a3c";g.beginPath();g.moveTo(16,4);g.lineTo(12,16);g.lineTo(20,16);g.closePath();g.fill();g.fillStyle="#9fd4ff";g.fillRect(15,16,2,8)}
+  else{poly(g,"#e6c030",[3,13,16,4,29,13]);g.fillStyle="#f6f2e2";for(let k=0;k<4;k++)g.fillRect(5+k*7,14,4,11);g.fillStyle="#b8983c";g.fillRect(2,25,28,5);g.fillStyle="#b8983c";g.fillRect(2,12,28,2)}
+  ICON[t]=c}}
+function drawFac(i,f){const mine=f.p==1;if(z<4&&!mine)return;const s=Math.min(36,Math.max(z*1.5,mine?10:0)),x=(i%GW)*z-cam.x+z/2-s/2,y=((i/GW)|0)*z-cam.y+z/2-s/2;if(x<-s||y<-s||x>VW||y>VH)return;
+ const c=col[f.p];cx.fillStyle=`rgb(${c[0]},${c[1]},${c[2]})`;cx.fillRect(x-1.5,y-1.5,s+3,s+3);cx.drawImage(ICON[f.tip],x,y,s,s)}
+
+/* ===== Ekonomi ===== */
+const fcount=(p,t)=>{let n=0;for(const f of fac.values())if(f.p==p&&f.tip==t)n++;return n};
+const fcost=(p,t)=>{const k=1+.25*fcount(p,t);return[Math.round(F[t].c*k),Math.round(F[t].d*k)]};
+function buildFac(p,t,i){const[c,d]=fcost(p,t),r=res[p];if(i<0||i>=N2||own[i]!=p)return[false,"Sadece kendi topraklarına inşa edebilirsin"];if(fac.has(i))return[false,"Bu karede zaten fabrika var"];if(rad[i]>0)return[false,"Radyasyon bölgesinde inşa edilemez!"];
+ if(r.m<c||r.d<d)return[false,`Yetersiz kaynak: ${c}₺ ${d?d+" Demir":""} gerekli`];r.m-=c;r.d-=d;fac.set(i,{p,tip:t});return[true,F[t].ad+" kuruldu"]}
+function sell(p,k,keep=0){const a=Math.max(0,res[p][k]-keep);res[p].m+=a*pr[k];res[p][k]-=a}
+
+/* ===== Saldırı ===== */
+function atk(p,t,pct,cx0,cy0){if(p==1&&ally[t])return false;if(atks.filter(a=>a.p==p).length>=8)return false;const bud=troops[p]*pct;if(bud<20)return false;
+ const q=[],seen=new Set();for(let i=0;i<N2;i++)if(own[i]==p){const x=i%GW,y=(i/GW)|0;for(let k=0;k<12;k++){const nx=x+DX[k],ny=y+DY[k];if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const j=ny*GW+nx;if(!W[j]&&own[j]==t&&!seen.has(j)){seen.add(j);q.push(j)}}}
+ if(!q.length)return false;if(cx0===undefined){cx0=Math.random()*GW;cy0=Math.random()*GH}
+ q.sort((a,b)=>Math.hypot(a%GW-cx0,(a/GW|0)-cy0)-Math.hypot(b%GW-cx0,(b/GW|0)-cy0));
+ troops[p]-=bud;atks.push({p,t,q,h:0,seen,bud});return true}
+function stepAtk(a){const p=a.p;let n=Math.ceil(2+Math.sqrt(tiles[p])*.32);
+ while(n-->0){if(a.h>=a.q.length||!tiles[p]){a.done=1;break}const i=a.q[a.h++];if(own[i]!=a.t||rad[i]>0)continue;
+  const d=a.t,dens=d?Math.max(1.5,troops[d]/Math.max(1,tiles[d])):0,c=d?1.5+2.1*dens:3;if(a.bud<c){a.done=1;break}
+  a.bud-=c;if(d){tiles[d]--;troops[d]=Math.max(0,troops[d]-dens*.7);if(!tiles[d])kill(d,p)}
+  own[i]=p;tiles[p]++;const f=fac.get(i);if(f)f.p=p;const x=i%GW,y=(i/GW)|0;
+  for(let k=0;k<12;k++){const nx=x+DX[k],ny=y+DY[k];if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const j=ny*GW+nx;if(!W[j]&&own[j]==d&&!a.seen.has(j)){a.seen.add(j);a.q.push(j)}}}
+ if(a.h>3000){a.q=a.q.slice(a.h);a.h=0}}
+function kill(d,by){troops[d]=0;if(d==1)say(`${names[by]} seni yok etti!`,"#ff6060");else say(`${names[d]} yok edildi`,"#ffd070")}
+
+/* ===== Nükleer ===== */
+function fire(p,x,y,type){const b=BOMB[type];if(!b)return[false,"Geçersiz bomba türü"];
+ if(p==1&&ally[own[y*GW+x]])return[false,"Müttefikine nükleer saldırı düzenleyemezsin!"];
+ if(ncd[p][type]>0)return[false,`${b.ad} soğuyor (${Math.ceil(ncd[p][type])} sn)`];if(res[p].u<b.nu)return[false,`Yetersiz Uranyum (${res[p].u.toFixed(1)}/${b.nu})`];if(troops[p]<b.nc)return[false,`Yetersiz asker (${Math.floor(troops[p])}/${b.nc})`];
+ troops[p]-=b.nc;res[p].u-=b.nu;ncd[p][type]=b.cd;const c=cen[p]||[x,y];mis.push({x,y,sx:c[0],sy:c[1],t:0,p,type,def:own[y*GW+x]});if(p!=1)say(`UYARI: ${names[p]} ${b.ad.toLowerCase()} fırlattı!`,"#ff4040");return[true,b.ad+" fırlatıldı!"]}
+function boomSnd(){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const n=AC.sampleRate*1.2,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=AC.createBufferSource(),f=AC.createBiquadFilter();f.frequency.value=450;s.buffer=b;s.connect(f);f.connect(AC.destination);s.start()}catch(e){}}
+function detonate(m){const b=BOMB[m.type]||BOMB.stratejik,defender=m.def||0,chance=defender?Math.min(.8,fcount(defender,"savunma")*.18):0;
+ if(defender&&Math.random()<chance){say(`${names[defender]} füze savunması ${b.ad.toLowerCase()} saldırısını düşürdü!`,"#7adfff");flash=.35;shake=.5;dirty=true;rings.push({x:m.x,y:m.y,t:0,small:1});return}
+ const lost=Array(NP+1).fill(0),R=b.r,RR=b.rr;
+ for(let y=m.y-RR;y<=m.y+RR;y++)for(let x=m.x-RR;x<=m.x+RR;x++){if(x<0||y<0||x>=GW||y>=GH)continue;const r=Math.hypot(x-m.x,y-m.y),i=y*GW+x;if(r<=R){if(own[i]){lost[own[i]]++;own[i]=0}fac.delete(i)}if(r<=RR&&!W[i])rad[i]=b.rad}
+ for(let d=1;d<=NP;d++)if(lost[d]){const r=lost[d]/tiles[d];tiles[d]-=lost[d];troops[d]*=Math.max(0,1-r*b.loss);if(tiles[d]<=0){tiles[d]=0;kill(d,m.p)}}
+ shake=1.5;flash=1;dirty=true;rings.push({x:m.x,y:m.y,t:0});say(`${b.ad.toUpperCase()} PATLADI! Serpinti bölgesi oluştu.`,"#ffc83c");boomSnd();try{S.vib&&navigator.vibrate&&navigator.vibrate(300)}catch(e){}}
+
+/* ===== Botlar ===== */
+function calcAdj(){adj=Array.from({length:NP+1},()=>new Uint16Array(NP+1));for(let i=0;i<N2;i++){if(W[i])continue;const o=own[i],x=i%GW,y=(i/GW)|0;for(let k=0;k<12;k++){const nx=x+DX[k],ny=y+DY[k];if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const j=ny*GW+nx;if(!W[j]&&own[j]!=o)adj[o][own[j]]++}}}
+function botEco(p){if(Math.random()>.6)return;const w=["demir","demir","demir","petrol","petrol","banka","banka","askerf","askerf","uran"],t=w[Math.floor(Math.random()*w.length)],[c,d]=fcost(p,t),r=res[p];
+ if(r.m>=c&&r.d>=d)for(let k=0;k<60;k++){const i=Math.floor(Math.random()*N2);if(own[i]==p&&!fac.has(i)&&!rad[i]){buildFac(p,t,i);break}}}
+function botAct(p){if(!tiles[p]||!adj)return;botEco(p);if(atks.filter(a=>a.p==p).length>=2)return;const nb=adj[p],dens=troops[p]/tiles[p];
+ if(troops[p]>400&&Math.random()<.25){let l=0;for(let q=1;q<=NP;q++)if(q!=p&&!(ally[p]&&q==1)&&tiles[q]>(tiles[l]||0))l=q;
+  if(l){const choice=Math.random()<.08?"kobalt":Math.random()<.5?"stratejik":"taktik",b=BOMB[choice];
+   if(res[p].u>=b.nu&&troops[p]>=b.nc&&ncd[p][choice]<=0)for(let k=0;k<200;k++){const i=Math.floor(Math.random()*N2);if(own[i]==l){fire(p,i%GW,(i/GW)|0,choice);return}}}}
+ if(nb[0]>0&&(Math.random()<.65||tiles[p]<150)){atk(p,0,.3+Math.random()*.2);return}
+ let best=0,bd=1e9;for(let k=1;k<=NP;k++)if(nb[k]>0&&tiles[k]&&!(ally[p]&&k==1)){const d=troops[k]/tiles[k];if(d<bd){bd=d;best=k}}
+ if(best&&dens>bd*1.5&&Math.random()<.7)atk(p,best,.4)}
+
+/* ===== Ana döngü ===== */
+function tick(dt){dirty=true;pt+=dt;if(pt>5){pt=0;for(const k in pr)pr[k]=Math.max(MAT[k][1]*.5,Math.min(MAT[k][1]*1.8,pr[k]*(1+(Math.random()-.5)*.25)))}
+ adjT-=dt;if(adjT<=0||!adj){adjT=2;calcAdj()}
+ rt={d:0,pt:0,u:0,m:tiles[1]*.02,a:0,up:0};
+ for(let p=1;p<=NP;p++)if(tiles[p]>0){const mul=p>1?DIFF[S.diff]:1,r=res[p];
+  troops[p]+=(tiles[p]*.022+troops[p]*.006)*Math.max(0,1-troops[p]/(tiles[p]*32+220))*mul*dt;
+  r.m+=tiles[p]*.02*dt*mul;const up=troops[p]*.0032*dt;r.m-=up;if(p==1)rt.up=up/dt;
+  if(r.m<0){troops[p]=Math.max(0,troops[p]+r.m*2.5);r.m=0}
+  for(const k in ncd[p])ncd[p][k]=Math.max(0,ncd[p][k]-dt);allyCd[p]=Math.max(0,allyCd[p]-dt)}
+ for(const f of fac.values()){const r=res[f.p],m=f.p>1?DIFF[S.diff]:1,me=f.p==1;
+  if(f.tip=="demir"){r.d+=dt*m;if(me)rt.d+=1}else if(f.tip=="petrol"){r.pt+=.7*dt*m;if(me)rt.pt+=.7}else if(f.tip=="uran"){r.u+=.1*dt*m;if(me)rt.u+=.1}
+  else if(f.tip=="banka"){r.m+=3*dt*m;if(me)rt.m+=3}else if(r.pt>=.4*dt){r.pt-=.4*dt;troops[f.p]+=2.2*dt*m;if(me)rt.a+=2.2}}
+ for(let p=2;p<=NP;p++)if(tiles[p]){sell(p,"d",80);sell(p,"pt")}if(S.auto){sell(1,"d",80);sell(1,"pt")}
+ for(let i=0;i<N2;i++)if(rad[i]>0){rad[i]=Math.max(0,rad[i]-dt);const o=own[i];if(o)troops[o]=Math.max(0,troops[o]-.03*dt)}
+ for(const a of atks){if(!tiles[a.p]||(a.t&&!tiles[a.t]))a.done=1;if(!a.done)stepAtk(a)}
+ atks=atks.filter(a=>{if(a.done&&tiles[a.p])troops[a.p]+=a.bud;return!a.done});
+ botAcc+=(NP-1)*dt/(6.5/DIFF[S.diff]);while(botAcc>=1){botAcc--;botI=botI%NP+1;if(botI==1)botI=2;botAct(botI)}
+ for(let p=2;p<=NP;p++)if(ally[p]&&tiles[1]&&tiles[p]&&tiles[1]>tiles[p]*2.4&&Math.random()<.0015){ally[p]=0;say(`${names[p]} ittifakı bozdu, artık seni tehdit olarak görüyor!`,"#ff9050")}
+ for(const m of mis.slice()){m.t+=dt;if(m.t>=1.5){mis.splice(mis.indexOf(m),1);detonate(m)}}
+ if(!tiles[1])over="YENİLGİ";else if(!tiles.slice(2).some(t=>t>0)||tiles[1]>=land*(S.map=="dunya"?.5:.6))over="ZAFER"}
+function say(m,c="#fff"){alerts.push({m,c,t:5});alerts=alerts.slice(-4)}
+
+/* ===== Çizim ===== */
+function render(){const d=img.data,sx=new Float64Array(NP+1),sy=new Float64Array(NP+1);
+ for(let i=0;i<N2;i++){const x=i%GW,y=(i/GW)|0,o=own[i],k=i*3;let r=base[k],g=base[k+1],b=base[k+2];
+  if(o&&!W[i]){const c=col[o];r=r*.4+c[0]*.6;g=g*.4+c[1]*.6;b=b*.4+c[2]*.6;sx[o]+=x;sy[o]+=y;
+   if((x>0&&own[i-1]!=o&&!W[i-1])||(x<GW-1&&own[i+1]!=o&&!W[i+1])||(y>0&&own[i-GW]!=o&&!W[i-GW])||(y<GH-1&&own[i+GW]!=o&&!W[i+GW])){r*=.55;g*=.55;b*=.55}}
+  if(rad[i]>0&&!W[i]){r=r*.45+60;g=g*.45+130;b*=.45}
+  const q=i*4;d[q]=r;d[q+1]=g;d[q+2]=b;d[q+3]=255}
+ ox.putImageData(img,0,0);for(let p=1;p<=NP;p++)cen[p]=tiles[p]?[sx[p]/tiles[p],sy[p]/tiles[p]]:null}
+function draw(){cx.fillStyle="#0e2a52";cx.fillRect(0,0,VW,VH);cx.save();
+ if(shake>0){const m=8*Math.min(1,shake);cx.translate((Math.random()-.5)*2*m,(Math.random()-.5)*2*m)}
+ cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality="high";cx.drawImage(off,0,0,GW,GH,-cam.x,-cam.y,GW*z,GH*z);
+ cx.textAlign="center";cx.textBaseline="middle";
+ for(const[i,f]of fac)drawFac(i,f);
+ if(S.labels)for(let p=1;p<=NP;p++){const c=cen[p];if(!c||tiles[p]*z*z<500)continue;const fs=Math.min(18,Math.max(9,Math.sqrt(tiles[p])*z*.3)),px=c[0]*z-cam.x+z/2,py=c[1]*z-cam.y+z/2;if(px<0||py<0||px>VW||py>VH)continue;
+  cx.font=`800 ${fs}px system-ui`;cx.lineWidth=3;cx.strokeStyle="rgba(0,0,0,.75)";cx.fillStyle="#fff";cx.strokeText(names[p],px,py-fs*.6);cx.fillText(names[p],px,py-fs*.6);cx.strokeText(fm(troops[p]),px,py+fs*.6);cx.fillText(fm(troops[p]),px,py+fs*.6)}
+ if(mod=="nuk"&&nh){const px=nh[0]*z-cam.x+z/2,py=nh[1]*z-cam.y+z/2;cx.strokeStyle="#ff2828";cx.lineWidth=3;cx.beginPath();cx.arc(px,py,7*z,0,7);cx.stroke();cx.strokeStyle="#ffc800";cx.lineWidth=2;cx.beginPath();cx.arc(px,py,9*z,0,7);cx.stroke();
+  cx.strokeStyle="#ff2828";cx.beginPath();cx.moveTo(px-14,py);cx.lineTo(px+14,py);cx.moveTo(px,py-14);cx.lineTo(px,py+14);cx.stroke()}
+ for(const m of mis){const q=m.t/1.5,wx=m.sx+(m.x-m.sx)*q,wy=m.sy+(m.y-m.sy)*q,px=wx*z-cam.x,py=wy*z-cam.y-Math.sin(q*Math.PI)*70;
+  cx.fillStyle="#ffe678";cx.beginPath();cx.arc(px,py,5,0,7);cx.fill();cx.fillStyle="#ff5a1e";cx.beginPath();cx.arc(px,py+7,3,0,7);cx.fill();
+  if(Math.floor(m.t*6)%2){cx.strokeStyle="#ff2828";cx.lineWidth=2;cx.beginPath();cx.arc(m.x*z-cam.x+z/2,m.y*z-cam.y+z/2,7*z,0,7);cx.stroke()}}
+ for(const r of rings){const q=r.t/1.5,mul=r.small?.35:1,px=r.x*z-cam.x+z/2,py=r.y*z-cam.y+z/2;cx.strokeStyle=r.small?"rgb(120,220,255)":`rgb(255,${200*(1-q)|0},40)`;cx.lineWidth=r.small?3:5;cx.beginPath();cx.arc(px,py,q*z*14*mul+4,0,7);cx.stroke();cx.fillStyle=r.small?"#cfefff":"#fff0b4";cx.beginPath();cx.arc(px,py,(1-q)*z*6*mul,0,7);cx.fill()}
+ cx.restore();
+ if(flash>0){cx.fillStyle=`rgba(255,255,255,${Math.min(1,flash)})`;cx.fillRect(0,0,VW,VH)}
+ const top=[];for(let p=1;p<=NP;p++)if(tiles[p])top.push(p);top.sort((a,b)=>tiles[b]-tiles[a]);
+ cx.textAlign="right";cx.font="700 12px system-ui";const rows=top.slice(0,5);if(tiles[1]&&!rows.includes(1))rows.push(1);
+ rows.forEach((p,i)=>{const t=`${top.indexOf(p)+1}. ${names[p]} %${(tiles[p]/land*100).toFixed(1)}`;cx.fillStyle="rgba(0,0,0,.7)";cx.fillText(t,VW-7,15+i*16);cx.fillStyle=p==1?"#ffe632":"#fff";cx.fillText(t,VW-8,14+i*16)});
+ cx.textAlign="left";cx.font="600 13px system-ui";alerts.forEach((a,i)=>{cx.globalAlpha=Math.min(1,a.t);cx.fillStyle="#000";cx.fillText(a.m,9,VH-60+i*17);cx.fillStyle=a.c;cx.fillText(a.m,8,VH-61+i*17)});cx.globalAlpha=1;
+ if(paused||over){cx.fillStyle="rgba(0,0,0,.65)";cx.fillRect(0,0,VW,VH);cx.textAlign="center";cx.fillStyle=over=="ZAFER"?"#ffe65a":over?"#ff5050":"#fff";cx.font="bold 44px system-ui";cx.fillText(over||"DURAKLATILDI",VW/2,VH/2-10);
+  cx.font="600 16px system-ui";cx.fillStyle="#fff";cx.fillText(over?"Yeniden başlamak için dokunun":"Devam için dokunun",VW/2,VH/2+28)}}
+function clamp(){const zm=Math.min(VW/GW,VH/GH);z=Math.max(zm,Math.min(26,z));const w=GW*z,h=GH*z;cam.x=w<=VW?(w-VW)/2:Math.max(0,Math.min(w-VW,cam.x));cam.y=h<=VH?(h-VH)/2:Math.max(0,Math.min(h-VH,cam.y))}
+
+/* ===== Arayüz ===== */
+let cache={};function setT(id,h){if(cache[id]!==h){cache[id]=h;$(id).innerHTML=h}}
+const rank=()=>{const a=[];for(let p=1;p<=NP;p++)if(tiles[p])a.push(p);a.sort((x,y)=>tiles[y]-tiles[x]);return[a.indexOf(1)+1,a.length]};
+function hud(){const r=res[1],[rk,n]=rank();
+ setT("hud",`<span>${names[1]}</span><span>Asker: ${fm(troops[1])}${rt.a?" (+"+rt.a.toFixed(1)+")":""}</span><span>Para: ${fm(r.m)}₺ (+${rt.m.toFixed(1)}/−${rt.up.toFixed(1)})</span><span>Arazi: %${(tiles[1]/land*100).toFixed(1)}</span><span>Sıra: ${rk||"-"}/${n}</span><span>Demir: ${r.d|0}</span><span>Petrol: ${r.pt|0}</span><span>Uranyum: ${r.u.toFixed(1)}</span>`);
+ setT("info",phase=="spawn"?(S.map=="dunya"?"Oynamak istediğin ülkeye dokun":"Başlangıç noktanı seçmek için bir kara karesine dokunun"):mod=="nuk"?(nh?`${BOMB[bombSel].ad}: hedef seçildi. Fırlatmak için FIRLAT düğmesine basın (${BOMB[bombSel].nc} asker, ${BOMB[bombSel].nu} Uranyum)`:`${BOMB[bombSel].ad}: hedef karesine dokunun (${BOMB[bombSel].r} kare yıkım, ${BOMB[bombSel].rr} kare serpinti)`):mod=="fac"?`${F[facT].ad}: kendi toprağına dokunarak kur. Çıkmak için İnşa düğmesine bas.`:lastTile||"Boş araziye veya rakibe dokunarak saldır. Askerin Para ister; ekonomini güçlü tut!");
+ setT("bn",mod=="nuk"&&nh?"FIRLAT<small>"+BOMB[bombSel].nc+"A "+BOMB[bombSel].nu+"U</small>":"NÜKLEER<small>Bomba Seç</small>");$("bn").classList.toggle("on",mod=="nuk")}
+const seg=(k,vs)=>vs.map(([v,l])=>`<button data-a="set" data-k="${k}" data-v="${v}" class="${S[k]==v?"on":""}">${l}</button>`).join("");
+const tog=(k,l)=>`<div class="r"><span>${l}</span><button data-a="tog" data-k="${k}" class="${S[k]?"on":""}">${S[k]?"AÇIK":"KAPALI"}</button></div>`;
+function drawSheet(){const el=$("sheet");if(!sheet){el.style.display="none";return}el.style.display="block";const r=res[1];let h="";
+ if(sheet=="menu")h=`<div class="sh"><b>☢ Dünya Savaşı: Nükleer Fetih</b></div><div class="g"><button data-a="start" data-v="dunya"><b>Gerçek Dünya</b><small>Gerçek dünya haritası ve ülkeleri. Bir ülke seç, komşularını fethet, fabrika kur, nükleer bombayı kullan.</small></button>
+  <button data-a="start" data-v="rastgele"><b>Rastgele Dünya</b><small>Rastgele kıtalar ve kendi kurgusal ülkelerin. Başlangıç noktanı sen seçersin.</small></button><button data-a="close2"><b>Ayarlar</b><small>Hız, zorluk, rakip sayısı, ses...</small></button></div>`;
+ else if(sheet=="ins"){h=`<div class="sh"><b>Fabrika İnşa Et</b><button data-a="close">Kapat ✕</button></div><div class="g">`+Object.keys(F).map(t=>{const[c,d]=fcost(1,t);return`<button data-a="fac" data-v="${t}" class="${r.m>=c&&r.d>=d?"":"no"}"><b>${F[t].ad}</b> — ${c}₺${d?" + "+d+" Demir":""}<small>${F[t].i} · Sahip: ${fcount(1,t)}</small></button>`}).join("")+`</div><small>Fabrikalar kendi toprağına kurulur. Düşman toprağı fethederse fabrika ona geçer!</small>`}
+ else if(sheet=="paz"){h=`<div class="sh"><b>Pazar</b><button data-a="close">Kapat ✕</button></div>`+Object.keys(MAT).map(k=>`<div class="r"><span>${MAT[k][0]}: ${r[k].toFixed(k=="u"?1:0)} × ${pr[k].toFixed(2)}₺</span><button data-a="sell" data-v="${k}">Sat (${Math.floor(r[k]*pr[k])}₺)</button></div>`).join("")+
+  `<div class="r"><span>Asker Satın Al</span><span><button data-a="buy" data-v="100">100₺→150</button><button data-a="buy" data-v="500">500₺→800</button></span></div><small>Demir ve Petrol otomatik satılır (Ayarlar'dan kapatılabilir). Uranyum nükleer bomba içindir. Askerin her saniye Para bakımı ister; Banka kurarak dengeyi koru.</small>`}
+ else if(sheet=="bomb"){h=`<div class="sh"><b>Bomba Türü Seç</b><button data-a="close">Kapat ✕</button></div><div class="g">`+Object.keys(BOMB).map(k=>{const bb=BOMB[k],cd=ncd[1][k],ok=res[1].u>=bb.nu&&troops[1]>=bb.nc&&cd<=0;
+  return `<button data-a="selbomb" data-v="${k}" class="${ok?"":"no"}"><b>${bb.ad}</b><small>${bb.nc} Asker + ${bb.nu} Uranyum · Yıkım ${bb.r} kare, Serpinti ${bb.rr} kare (${bb.rad}sn) · Bekleme ${bb.cd}sn${cd>0?" · Soğuyor: "+Math.ceil(cd)+"sn":""}</small></button>`}).join("")+`</div><small>Füze Savunma Sistemi kuran rakipler gelen bombayı düşürebilir.</small>`}
+ else if(sheet=="itt"){const rws=[];for(let p=2;p<=NP;p++)if(tiles[p])rws.push(p);
+  h=`<div class="sh"><b>İttifaklar</b><button data-a="close">Kapat ✕</button></div>`+(rws.length?rws.map(p=>`<div class="r"><span>${names[p]}${ally[p]?" 🤝":""} <small>(%${(tiles[p]/land*100).toFixed(1)})</small></span>`+
+   (ally[p]?`<button data-a="breakally" data-v="${p}">İttifakı Boz</button>`:allyCd[p]>0?`<button class="no">Reddetti (${Math.ceil(allyCd[p])}sn)</button>`:`<button data-a="propose" data-v="${p}">Teklif Et</button>`)+`</div>`).join(""):"<small>Hayatta kalan başka güç yok.</small>")+
+  `<small>Müttefik olduğun güce saldıramaz, nükleer gönderemezsin. Çok güçlenirsen müttefikin ittifakı bozup sana saldırabilir.</small>`}
+ else h=`<div class="sh"><b>Ayarlar</b><button data-a="close">Kapat ✕</button></div><div class="r"><span>Oyun hızı</span><span>${seg("speed",[[.5,"0,5×"],[1,"1×"],[2,"2×"],[3,"3×"]])}</span></div>
+  <div class="r"><span>Zorluk</span><span>${seg("diff",[[1,"Kolay"],[2,"Normal"],[3,"Zor"]])}</span></div>
+  <div class="r"><span>Rakip sayısı* (Rastgele)</span><span>${seg("bots",[[4,"4"],[8,"8"],[12,"12"],[15,"15"]])}</span></div>
+  <div class="r"><span>Ülke adın* (Rastgele)</span><input id="nm" maxlength="16" value="${S.name}" placeholder="Sizin Ülke"></div>
+  ${tog("auto","Demir/Petrol otomatik sat")}${tog("labels","Ülke etiketleri")}${tog("sound","Ses")}${tog("vib","Titreşim")}
+  <div class="r"><button data-a="new" style="flex:1">Yeni Oyun / Mod Seç</button></div><small>*Yeni oyunda geçerli olur.</small>`;
+ el.innerHTML=h}
+$("sheet").addEventListener("input",e=>{if(e.target.id=="nm"){S.name=e.target.value.slice(0,16);save()}});
+$("sheet").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const a=b.dataset.a,v=b.dataset.v,r=res[1];
+ if(a=="close")sheet=null;else if(a=="close2")sheet="ayar";
+ else if(a=="start"){S.map=v;save();sheet=null;init();return}
+ else if(a=="fac"){mod="fac";facT=v;sheet=null;say(F[v].ad+": kendi toprağına dokun","#ffdc64")}
+ else if(a=="sell")sell(1,v);
+ else if(a=="buy"){const c=+v,g=c==100?150:800;if(r.m>=c){r.m-=c;troops[1]+=g;say(`+${g} asker`,"#78ff78")}else say("Yetersiz Para","#ff7878")}
+ else if(a=="set"){S[b.dataset.k]=isNaN(+v)?v:+v;save()}
+ else if(a=="tog"){S[b.dataset.k]=S[b.dataset.k]?0:1;save()}
+ else if(a=="new")sheet="menu";
+ else if(a=="propose"){const p=+v;if(ally[p])say("Zaten müttefiksiniz","#ffdc64");else if(Math.random()<.55){ally[p]=1;say(`${names[p]} ittifak teklifini kabul etti!`,"#78ff78")}else{allyCd[p]=20;say(`${names[p]} ittifak teklifini reddetti`,"#ff7878")}}
+ else if(a=="breakally"){const p=+v;ally[p]=0;say(`${names[p]} ile ittifak bozuldu`,"#ffdc64")}
+ else if(a=="selbomb"){bombSel=v;mod="nuk";nh=null;sheet=null;say(`${BOMB[v].ad}: hedef karesine dokunun, sonra FIRLAT düğmesine basın`,"#ffdc64")}
+ drawSheet()});
+document.querySelectorAll("[data-s]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.s;if(k=="ins"&&mod=="fac"){mod=null;return}if(phase=="spawn"&&k!="ayar")return;sheet=sheet==k?null:k;drawSheet()}));
+$("pw").addEventListener("input",e=>$("pl").textContent="%"+e.target.value);
+$("bn").addEventListener("click",()=>{if(over||paused||phase=="spawn")return;
+ if(mod!="nuk"){sheet="bomb";drawSheet();return}
+ if(nh){const[ok,m]=fire(1,nh[0],nh[1],bombSel);say(m,ok?"#ffdc64":"#ff7878");if(ok){mod=null;nh=null}}else mod=null});
+$("bg").addEventListener("click",()=>{let n=0;atks=atks.filter(a=>{if(a.p==1){troops[1]+=a.bud;n++;return false}return true});say(n?`${n} saldırı geri çekildi`:"Aktif saldırı yok")});
+function tap(x,y){if(x<0||y<0||x>=GW||y>=GH)return;const i=y*GW+x;
+ if(phase=="spawn"){if(W[i]||(S.map=="rastgele"&&own[i])||(S.map=="dunya"&&!own[i])){say("Geçerli bir kara karesi seçin","#ff7878");return}
+  if(S.map=="dunya"){swapP(1,own[i]);render()}else sp(1,x,y);phase="play";dirty=true;z=Math.max(z,S.map=="dunya"?4:8);const c=cen[1]||[x,y];if(S.map!="dunya"){c[0]=x;c[1]=y}cam.x=c[0]*z-VW/2;cam.y=c[1]*z-VH/2;clamp();say(`${names[1]}: fethe başla! Boş araziye veya rakibe dokun.`,"#78ff78");return}
+ if(mod=="nuk"){nh=[x,y];return}
+ if(mod=="fac"){const[ok,m]=buildFac(1,facT,i);say(m,ok?"#78ff78":"#ff7878");dirty=true;return}
+ if(W[i])return;const o=own[i];
+ if(o==1){lastTile=`${names[1]} - Yoğunluk: ${(troops[1]/tiles[1]).toFixed(1)} asker/kare${fac.has(i)?" - "+F[fac.get(i).tip].ad:""}`;return}
+ lastTile=o?`${names[o]} - Yoğunluk: ${(troops[o]/tiles[o]).toFixed(1)} asker/kare${fac.has(i)?" - "+F[fac.get(i).tip].ad:""}`:"Sahipsiz arazi";
+ if(o&&ally[o]){say("Müttefikine saldıramazsın! Önce ittifakı bozmalısın.","#ffdc64");return}
+ if(!atk(1,o,$("pw").value/100,x,y))say("Sınırın bu araziye değmiyor veya asker yetersiz","#ff7878")}
+
+/* ===== Girdi ===== */
+const ptr=new Map();let drag=0,pd0=0,sx0=0,sy0=0;
+const pdist=()=>{const a=[...ptr.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};
+cv.addEventListener("pointerdown",e=>{ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId)}catch(_){}try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(_){}
+ if(ptr.size==1){drag=0;sx0=e.clientX;sy0=e.clientY}else{drag=1;pd0=pdist()}});
+cv.addEventListener("pointermove",e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+ if(ptr.size==2){const d=pdist(),r=cv.getBoundingClientRect(),a=[...ptr.values()],mx=(a[0].x+a[1].x)/2-r.left,my=(a[0].y+a[1].y)/2-r.top,wx=(mx+cam.x)/z,wy=(my+cam.y)/z;
+  z*=d/pd0;pd0=d;clamp();cam.x=wx*z-mx;cam.y=wy*z-my;clamp()}
+ else if(ptr.size==1){if(!drag&&Math.abs(e.clientX-sx0)+Math.abs(e.clientY-sy0)>10)drag=1;if(drag){cam.x-=dx;cam.y-=dy;clamp()}}});
+cv.addEventListener("pointerup",e=>{if(ptr.size==1&&!drag){if(sheet=="menu"){}else if(over){init();sheet="menu";drawSheet()}else if(paused)paused=false;else{const r=cv.getBoundingClientRect();tap(Math.floor((e.clientX-r.left+cam.x)/z),Math.floor((e.clientY-r.top+cam.y)/z))}}ptr.delete(e.pointerId)});
+cv.addEventListener("pointercancel",e=>ptr.delete(e.pointerId));
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&!over&&phase=="play")paused=true});
+function resize(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;VW=r.width;VH=r.height;cv.width=VW*d;cv.height=VH*d;cx.setTransform(d,0,0,d,0,0);clamp()}
+window.addEventListener("resize",resize);window.addEventListener("orientationchange",()=>setTimeout(resize,200));
+let last=0;function loop(t){const dt=Math.min((t-last)/1000||0,.1);last=t;
+ if(!paused&&!over&&phase=="play"&&sheet!="ayar"&&sheet!="menu"){acc+=dt*S.speed;let n=0;while(acc>=.1&&n++<3){acc-=.1;tick(.1)}if(acc>.3)acc=0}
+ shake=Math.max(0,shake-dt);flash=Math.max(0,flash-dt*1.2);rings.forEach(r=>r.t+=dt);rings=rings.filter(r=>r.t<1.5);alerts.forEach(a=>a.t-=dt);alerts=alerts.filter(a=>a.t>0);
+ if(sheet=="paz"||sheet=="ins"){rf+=dt;if(rf>.5){rf=0;drawSheet()}}
+ if(dirty&&t-lastR>80){render();dirty=false;lastR=t}
+ draw();hud();requestAnimationFrame(loop)}
+resize();mkIcons();init();requestAnimationFrame(loop);
+</script></body></html>
+

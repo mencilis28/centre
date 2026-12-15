@@ -1,0 +1,68 @@
+:root{--bg:#020305;--card:rgba(8,10,15,.92);--line:rgba(255,255,255,.08);--tx:#f3f6fb;--mut:#8491a6;
+  --accent:#f5c22b;--glow:rgba(245,194,43,.25);--nav-h:56px;--side-w:160px;--frame-min-h:480px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{min-height:100vh;font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;color:var(--tx);
+  background:radial-gradient(900px 420px at 50% -80px,var(--glow),transparent 70%),linear-gradient(180deg,#020305,#010203)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* ---------- Üst navigasyon ---------- */
+.gs-nav{position:sticky;top:0;z-index:50;height:var(--nav-h);display:flex;align-items:center;gap:10px;padding:0 14px;
+  background:rgba(4,6,10,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.gs-nav::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.7}
+.pill{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.04);font-size:.82rem;font-weight:600;white-space:nowrap;transition:border-color .2s,transform .2s,background .2s}
+.pill:hover,.pill[aria-expanded=true]{border-color:var(--accent);background:rgba(255,255,255,.07)}
+.pill:focus-visible,.gs-menu a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.gs-brand{display:flex;align-items:center;gap:10px;font:700 1.02rem 'Chakra Petch',sans-serif;letter-spacing:1.2px}
+.gs-brand img{width:36px;height:36px;object-fit:contain;border-radius:8px}
+.gs-title{margin-left:auto;margin-right:auto;display:flex;align-items:center;gap:8px;font:700 .95rem 'Chakra Petch',sans-serif;letter-spacing:.8px;color:var(--accent);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.gs-title::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);flex:none}
+.gs-actions{display:flex;gap:8px;position:relative}
+.gs-menu{position:absolute;right:0;top:44px;width:300px;max-height:min(70vh,520px);overflow:auto;padding:6px;border-radius:14px;
+  background:rgba(8,10,15,.98);border:1px solid var(--line);box-shadow:0 20px 50px rgba(0,0,0,.8)}
+.gs-menu[hidden]{display:none}
+.gs-menu a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;font-size:.9rem;font-weight:600}
+.gs-menu a i{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);flex:none}
+.gs-menu a span{flex:1;min-width:0}.gs-menu small{display:block;color:var(--mut);font-weight:500;font-size:.72rem}
+.gs-menu a em{font-style:normal;color:var(--mut)}
+.gs-menu a:hover{background:rgba(255,255,255,.06)}
+.gs-menu a[aria-current=page]{background:rgba(255,255,255,.08);box-shadow:inset 3px 0 0 var(--c)}
+
+/* ---------- Yerleşim: [160 reklam] [oyun + 728x90 + nasıl oynanır] [160 reklam] ---------- */
+.gs-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:1280px;margin:0 auto;padding:14px 12px 0}
+.gs-side{display:none}
+.gs-stage{min-width:0}
+.gs-frame{position:relative;width:100%;background:#000;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  height:max(var(--frame-min-h),calc(100vh - var(--nav-h) - 90px - 70px));max-height:900px;box-shadow:0 20px 50px -20px rgba(0,0,0,.9),0 0 30px var(--glow)}
+.gs-frame iframe{display:block;width:100%;height:100%;border:0;background:#000}
+.gs-frame:fullscreen{max-height:none;height:100vh;border-radius:0}
+.gs-stage>.ad-slot{margin:14px auto 0}
+@media (min-width:1200px){
+  .gs-layout{grid-template-columns:var(--side-w) minmax(0,1100px) var(--side-w);justify-content:center;gap:20px;padding:16px 16px 0;max-width:none}
+  .gs-side{display:block}
+  .gs-side .ad-slot{position:sticky;top:calc(var(--nav-h) + 16px);margin:0}
+}
+@media (max-width:799px){
+  .gs-frame{height:max(var(--frame-min-h-m,420px),calc(100svh - var(--nav-h) - 50px - 60px))}
+  .gs-brand span,.gs-title,.fs-txt{display:none}.gs-actions{margin-left:auto}.gs-nav{gap:8px;padding:0 10px}.pill{padding:0 12px}
+  .gs-menu{position:fixed;left:10px;right:10px;top:calc(var(--nav-h) + 6px);width:auto}
+}
+
+/* ---------- Nasıl Oynanır? ---------- */
+.howto{margin:18px 0 0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.howto summary{display:flex;align-items:center;gap:10px;padding:14px 18px;cursor:pointer;list-style:none;font:700 1.05rem 'Chakra Petch',sans-serif;letter-spacing:.6px;user-select:none}
+.howto summary::-webkit-details-marker{display:none}
+.howto summary::before{content:"?";display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#0b0e14;font-size:.85rem}
+.howto summary::after{content:"▾";margin-left:auto;color:var(--mut);transition:transform .2s}
+.howto[open] summary::after{transform:rotate(180deg)}
+.howto__body{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px 28px;padding:2px 18px 18px}
+.row{display:flex;align-items:center;gap:12px;font-size:.88rem;color:var(--mut);line-height:1.35}
+.keys{display:flex;flex-wrap:wrap;gap:4px;flex:0 0 118px}
+kbd{display:inline-block;min-width:26px;padding:3px 7px;border-radius:6px;text-align:center;font:600 .75rem 'Plus Jakarta Sans',sans-serif;color:var(--tx);
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-bottom-width:2px}
+.howto__tip{grid-column:1/-1;margin-top:4px;padding:10px 14px;border-radius:10px;font-size:.85rem;line-height:1.5;color:var(--tx);background:rgba(255,255,255,.04);border-left:3px solid var(--accent)}
+.gs-foot{max-width:1280px;margin:0 auto;padding:22px 16px 30px;text-align:center;color:var(--mut);font-size:.8rem}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}

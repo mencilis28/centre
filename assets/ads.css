@@ -1,0 +1,13 @@
+/* Ortak reklam alanları. Boyutlar SABİT: reklam kodu yüklense de düzen kaymaz (CLS = 0). */
+.ad-slot{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0 auto 28px;max-width:100%;overflow:hidden}
+.ad-label{font:600 10px/1 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:#8491a6;opacity:.65}
+.ad-box{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  width:728px;min-width:728px;height:90px;min-height:90px;
+  border:1px dashed rgba(255,255,255,.14);border-radius:8px;background:rgba(255,255,255,.02)}
+/* Kutu yalnızca yorum satırı içeriyorsa (:empty) yer tutucu yazı görünür; reklam kodu yapıştırınca kaybolur. */
+.ad-box:empty::before{content:attr(data-size);font:600 12px 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:1px;color:#8491a6;opacity:.7}
+.ad-box--side{width:160px;min-width:160px;height:600px;min-height:600px}   /* 300x250 için: 300/250 yapın */
+@media (max-width:799px){
+  .ad-box:not(.ad-box--side){width:320px;min-width:320px;height:50px;min-height:50px}
+}
+.ad-slot[hidden]{display:none}
