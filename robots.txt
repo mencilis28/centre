@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mencilis2834.fun/sitemap.xml
